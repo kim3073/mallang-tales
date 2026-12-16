@@ -1,25 +1,69 @@
 {
   "expo": {
-    "name": "mallang",
-    "slug": "mallang",
+    "name": "말랑동화",
+    "slug": "mallang-tales",
     "version": "1.0.0",
-    "orientation": "portrait",
+    "orientation": "default",
     "icon": "./assets/icon.png",
+    "scheme": "mallangtales",
     "userInterfaceStyle": "light",
-    "ios": {
-      "supportsTablet": true
+    "backgroundColor": "#F6ECDC",
+    "runtimeVersion": {
+      "policy": "fingerprint"
+    },
+    "updates": {
+      "checkAutomatically": "ON_LOAD",
+      "fallbackToCacheTimeout": 0,
+      "url": "https://u.expo.dev/b9032f01-b651-472d-af30-8581bb0bf714"
     },
     "android": {
+      "package": "com.mallangtales.app",
+      "versionCode": 1,
       "adaptiveIcon": {
-        "backgroundColor": "#E6F4FE",
-        "foregroundImage": "./assets/android-icon-foreground.png",
-        "backgroundImage": "./assets/android-icon-background.png",
-        "monochromeImage": "./assets/android-icon-monochrome.png"
+        "foregroundImage": "./assets/adaptive-icon.png",
+        "backgroundColor": "#F6ECDC"
       },
+      "blockedPermissions": [
+        "com.google.android.gms.permission.AD_ID",
+        "android.permission.RECORD_AUDIO",
+        "android.permission.CAMERA",
+        "android.permission.READ_EXTERNAL_STORAGE",
+        "android.permission.WRITE_EXTERNAL_STORAGE",
+        "android.permission.SYSTEM_ALERT_WINDOW"
+      ],
       "predictiveBackGestureEnabled": false
     },
-    "web": {
-      "favicon": "./assets/favicon.png"
+    "ios": {
+      "supportsTablet": true,
+      "bundleIdentifier": "com.mallangtales.app"
+    },
+    "plugins": [
+      "expo-iap",
+      "expo-web-browser",
+      "expo-secure-store",
+      "expo-asset",
+      [
+        "expo-splash-screen",
+        {
+          "image": "./assets/splash-icon.png",
+          "imageWidth": 160,
+          "backgroundColor": "#F6ECDC"
+        }
+      ],
+      [
+        "expo-build-properties",
+        {
+          "android": {
+            "usesCleartextTraffic": false
+          }
+        }
+      ]
+    ],
+    "owner": "kyle3073s-team",
+    "extra": {
+      "eas": {
+        "projectId": "b9032f01-b651-472d-af30-8581bb0bf714"
+      }
     }
   }
 }
