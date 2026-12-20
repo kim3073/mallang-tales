@@ -619,7 +619,7 @@ if(typeof fit==='function')fit()})();
 </script>
 <script id="admdef">
 // 기본 위치: 앱은 서버에 저장된 기본 위치를 받아 씀. 관리자 계정이면 처음 고르기 창에 '기본 위치 설정'이 생기고, 그 모드에서 저장하기를 누르면 모든 사용자 기본 위치로 저장됨
-(()=>{const id=location.pathname.split('/').filter(Boolean).slice(-2)[0],EN=/en\.html$/.test(location.pathname),CK='ml_defs';
+(()=>{const id=location.pathname.split('/').filter(Boolean).slice(-2)[0],EN=/en\.html$/.test(location.pathname),CK='ml_defs2';
 const RN=window.ReactNativeWebView,post=m=>{try{RN&&RN.postMessage(JSON.stringify(m))}catch(e){}};
 const key=n=>id+'_p'+String(n+1).padStart(2,'0'),T=t=>{try{window.toast(t)}catch(e){}};
 function apply(map){const f=window._f;if(!f||!map)return;let hit=false;
