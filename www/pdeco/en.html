@@ -574,9 +574,9 @@ document.addEventListener('fullscreenchange',()=>{if(!document.fullscreenElement
 (()=>{const A=document.getElementById('app'),st=document.getElementById('stage'),bg=document.getElementById('bg'),tx=document.getElementById('txt');if(!A||!st||!bg)return;
 const on=()=>A.classList.contains('fsx');
 const geo=()=>{const W=innerWidth,H=innerHeight,S=window.__fxS||W,sh=S*1.5,tall=W/H<2/3;
- const KY=tall?Math.min(1.2,1+(H/sh-1)*0.6):0.96,KX=tall?0.96:Math.min(1.2,1+(W/S-1)*0.6);
+ const KY=tall?Math.min(1.2,1+(H/sh-1)*0.6):1,KX=tall?0.96:Math.min(1.2,1+(W/S-1)*0.6);
  return {W,H,S,sh,tall,KX,KY,L:(W-S)/2,T:(H-sh)/2}};
-window.FXS=()=>{const W=innerWidth,H=innerHeight;const S=W/H<2/3?Math.min(W/0.9,H/1.5):Math.min(W,H/1.35);window.__fxS=S;return S};
+window.FXS=()=>{const W=innerWidth,H=innerHeight;const S=W/H<2/3?Math.min(W/0.9,H/1.5):Math.min(W,H/1.5);window.__fxS=S;return S};
 window.FXSPREAD=false;window.FXD=o=>{if(!window.FXSPREAD||!on()||!A.classList.contains('rmode'))return[0,0];const g=geo(),cx=g.L+o.x*g.S,cy=g.T+o.y*g.sh;
  return[(g.W/2+(cx-g.W/2)*g.KX)-cx,(g.H/2+(cy-g.H/2)*g.KY)-cy]};
 let cv=null;
