@@ -625,7 +625,10 @@ const key=n=>id+'_p'+String(n+1).padStart(2,'0'),T=t=>{try{window.toast(t)}catch
 function apply(map){const f=window._f;if(!f||!map)return;let hit=false;
  for(let n=0;n<PAGES.length;n++){const v=map[key(n)];if(Array.isArray(v)&&v.length){f.DEF[n]=v;if(n===pg)hit=true}}
  if(hit&&f.F.mode==='read'){try{show(pg)}catch(e){}}}
-try{apply(JSON.parse(localStorage.getItem(CK)||'null'))}catch(e){}
+if(RN){try{apply(JSON.parse(localStorage.getItem(CK)||'null'))}catch(e){}}
+else{try{localStorage.removeItem(CK)}catch(e){}
+ // 웹: 앱과 똑같이 서버에 저장된 기본 위치를 받아 씀 (못 받으면 내장 기본 위치)
+ try{fetch('https://dtqlwcyycqhdkybcvfqe.supabase.co/rest/v1/default_layouts?select=id,items&story=eq.'+id,{headers:{apikey:'sb_publishable_ceDlkDObCaKzmwa3OntkCg_p9CZZ26l'}}).then(r=>r.ok?r.json():[]).then(rows=>{const m={};(rows||[]).forEach(r=>{m[r.id]=r.items});apply(m)}).catch(()=>{})}catch(e){}}
 window.__mtDefs=map=>{try{const old=JSON.parse(localStorage.getItem(CK)||'{}');localStorage.setItem(CK,JSON.stringify(Object.assign(old,map||{})))}catch(e){}apply(map)};
 // 관리자 모드
 let ADM=false,admin=false;const loaded={};
@@ -643,7 +646,7 @@ document.getElementById('play').addEventListener('click',()=>setTimeout(()=>{if(
  const L=STATE[pg].slice().sort((a,b)=>(+a.el.style.zIndex)-(+b.el.style.zIndex)).map(o=>[o.id,+o.x.toFixed(4),+o.y.toFixed(4),+o.s.toFixed(3),o.f?1:0]);
  if(!L.length)return;
  if(RN)post({t:'savedef',id:key(pg),story:id,page:pg+1,items:L});
- else{window._f.DEF[pg]=L;try{const m=JSON.parse(localStorage.getItem(CK)||'{}');m[key(pg)]=L;localStorage.setItem(CK,JSON.stringify(m))}catch(e){}T(EN?'Saved as default':'⭐ 기본 위치로 저장했어요')}},120));
+ else{window._f.DEF[pg]=L;T(EN?'Saved as default':'⭐ 기본 위치로 저장했어요')}},120));
 window.__mtDefSaved=(ok,k,items)=>{
  if(ok&&k){const n=parseInt(k.split('_p')[1],10)-1;if(window._f&&n>=0)window._f.DEF[n]=items;try{const m=JSON.parse(localStorage.getItem(CK)||'{}');m[k]=items;localStorage.setItem(CK,JSON.stringify(m))}catch(e){}}
  T(ok?(EN?'Saved as default for everyone':'⭐ 모든 사용자 기본 위치로 저장했어요'):(EN?'Save failed':'저장 실패'))};
