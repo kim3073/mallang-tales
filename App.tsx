@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
-import { ActivityIndicator, AppState, BackHandler, Image, StyleSheet, Text, View } from 'react-native';
+import { ActivityIndicator, AppState, BackHandler, Image, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
 import { StatusBar, setStatusBarHidden } from 'expo-status-bar';
 import * as NavigationBar from 'expo-navigation-bar';
 import { WebView as RNWebView, WebViewMessageEvent } from 'react-native-webview';
@@ -30,6 +30,9 @@ export default function App() {
   const [state, setState] = useState<PageState>({ user: null, own: [], picks: 0, sub: false });
   const stateRef = useRef(state);
   stateRef.current = state;
+  // 관리자 계정은 폴드를 펼쳐도 일반 폰(9:19.5) 화면 비율로 보여서 기본 위치를 일반 폰 기준으로 맞출 수 있게 함
+  const [adminView, setAdminView] = useState(false);
+  const win = useWindowDimensions();
 
   // ---- push state into the page (shelf reads it, story pages read the saved copy) ----
   const push = useCallback((st: PageState, ev?: string) => {
@@ -44,6 +47,7 @@ export default function App() {
       const { data } = await supabase.auth.getSession();
       const ent = await loadEntitlements();
       const user = (data.session?.user?.app_metadata?.provider as string) || (data.session ? 'user' : null);
+      setAdminView((data.session?.user?.email || '').toLowerCase() === ADMIN_EMAIL);
       const next = { ...stateRef.current, user, ...ent };
       setState(next);
       push(next, ev);
@@ -207,7 +211,7 @@ export default function App() {
   }
 
   return (
-    <View style={styles.root}>
+    <View style={[styles.root, adminView && win.width / win.height > 0.5 ? styles.phoneOuter : null]}>
       <StatusBar style="dark" />
       <WebView
         ref={web}
@@ -222,7 +226,8 @@ export default function App() {
         setSupportMultipleWindows={false}
         overScrollMode="never"
         textZoom={100}
-        style={styles.root}
+        style={adminView && win.width / win.height > 0.5 ? [styles.root, { width: Math.round((win.height * 9) / 19.5), flex: 1, alignSelf: 'center' }] : styles.root}
+        containerStyle={adminView && win.width / win.height > 0.5 ? { flex: 1, width: Math.round((win.height * 9) / 19.5), alignSelf: 'center' } : undefined}
         onMessage={onMessage}
         onNavigationStateChange={(n: { canGoBack: boolean }) => (canBack.current = n.canGoBack)}
         onLoadEnd={() => push(stateRef.current)}
@@ -237,4 +242,5 @@ const styles = StyleSheet.create({
   boot: { flex: 1, backgroundColor: PAPER, alignItems: 'center', justifyContent: 'center', gap: 16 },
   logo: { width: 120, height: 120, borderRadius: 28 },
   pct: { color: '#7A5A45', fontSize: 14 },
+  phoneOuter: { backgroundColor: '#2b211b', alignItems: 'center' },
 });
