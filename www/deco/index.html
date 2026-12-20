@@ -627,7 +627,7 @@ window.__mtDefs=map=>{try{const old=JSON.parse(localStorage.getItem(CK)||'{}');l
 // 관리자 모드
 let ADM=false,admin=false;const loaded={};
 function admLoad(n){if(!ADM||loaded[n])return;loaded[n]=1;const D=window._f&&window._f.DEF[n];
- if(D&&D.length){try{window._f.put(n,D)}catch(e){}}try{stopPlay()}catch(e){}try{slots()}catch(e){}}
+ if(D&&D.length&&!(STATE[n]&&STATE[n].length)){try{window._f.put(n,D)}catch(e){}}try{stopPlay()}catch(e){}try{slots()}catch(e){}}
 const _show=window.show;window.show=n=>{_show(n);if(ADM)admLoad(pg)};
 function addBtn(){const box=document.querySelector('#msel>div');if(!box||box.querySelector('[data-m=adm]'))return;
  const b=document.createElement('button');b.dataset.m='adm';b.innerHTML=EN?'⭐<b>Set default layout</b><small>Admin: changes the default scene for everyone</small>':'⭐<b>기본 위치 설정</b><small>관리자: 모든 사용자의 기본 장면을 바꿔요</small>';
@@ -640,7 +640,7 @@ document.getElementById('play').addEventListener('click',()=>setTimeout(()=>{if(
  const L=STATE[pg].slice().sort((a,b)=>(+a.el.style.zIndex)-(+b.el.style.zIndex)).map(o=>[o.id,+o.x.toFixed(4),+o.y.toFixed(4),+o.s.toFixed(3),o.f?1:0]);
  if(!L.length)return;
  if(RN)post({t:'savedef',id:key(pg),story:id,page:pg+1,items:L});
- else{window._f.DEF[pg]=L;T(EN?'Saved as default':'⭐ 기본 위치로 저장했어요')}},120));
+ else{window._f.DEF[pg]=L;try{const m=JSON.parse(localStorage.getItem(CK)||'{}');m[key(pg)]=L;localStorage.setItem(CK,JSON.stringify(m))}catch(e){}T(EN?'Saved as default':'⭐ 기본 위치로 저장했어요')}},120));
 window.__mtDefSaved=(ok,k,items)=>{
  if(ok&&k){const n=parseInt(k.split('_p')[1],10)-1;if(window._f&&n>=0)window._f.DEF[n]=items;try{const m=JSON.parse(localStorage.getItem(CK)||'{}');m[k]=items;localStorage.setItem(CK,JSON.stringify(m))}catch(e){}}
  T(ok?(EN?'Saved as default for everyone':'⭐ 모든 사용자 기본 위치로 저장했어요'):(EN?'Save failed':'저장 실패'))};
