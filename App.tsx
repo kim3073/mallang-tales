@@ -9,7 +9,7 @@ const WebView = RNWebView as unknown as React.ComponentType<any>;
 import { ErrorCode, useIAP, type Purchase } from 'expo-iap';
 import { installWww } from './src/www';
 import { loadEntitlements, signIn, supabase, usePick, verifyPurchase } from './src/supabase';
-import { PRODUCTS, STATE_KEY } from './src/config';
+import { ADMIN_EMAIL, PRODUCTS, STATE_KEY } from './src/config';
 
 type PageState = {
   user: string | null;
@@ -114,6 +114,34 @@ export default function App() {
     }
   }, [state.picks]);
 
+  // ---- default part positions kept on the server; the admin account can overwrite them ----
+  const js = (code: string) => web.current?.injectJavaScript(`try{${code}}catch(e){}true;`);
+  const isAdmin = async () => {
+    const { data } = await supabase.auth.getSession();
+    return (data.session?.user?.email || '').toLowerCase() === ADMIN_EMAIL;
+  };
+  const sendDefaults = async (story?: string) => {
+    if (typeof story !== 'string' || !/^[a-z0-9_]+$/.test(story)) return;
+    const { data } = await supabase.from('default_layouts').select('id,items').eq('story', story);
+    if (data && data.length) {
+      const map: Record<string, unknown> = {};
+      data.forEach((r: { id: string; items: unknown }) => (map[r.id] = r.items));
+      js(`window.__mtDefs&&window.__mtDefs(${JSON.stringify(map)})`);
+    }
+    if (await isAdmin()) js('window.__mtAdmin&&window.__mtAdmin(true)');
+  };
+  const saveDefault = async (m: { id?: string; story?: string; page?: number; items?: unknown }) => {
+    const okShape = typeof m.id === 'string' && /^[a-z0-9_]+_p\d{2}$/.test(m.id) && typeof m.story === 'string' && Array.isArray(m.items);
+    let ok = false;
+    if (okShape && (await isAdmin())) {
+      const { error } = await supabase
+        .from('default_layouts')
+        .upsert({ id: m.id, story: m.story, page: m.page, items: m.items, updated_at: new Date().toISOString() });
+      ok = !error;
+    }
+    js(`window.__mtDefSaved&&window.__mtDefSaved(${ok},${JSON.stringify(m.id || '')},${JSON.stringify(ok ? m.items : null)})`);
+  };
+
   // ---- messages from the page ----
   const onMessage = async (e: WebViewMessageEvent) => {
     let m: any;
@@ -126,6 +154,8 @@ export default function App() {
     else if (m.t === 'login') {
       if (await signIn(m.provider)) await refresh('login');
     } else if (m.t === 'buy') await buy(m.kind, m.book);
+    else if (m.t === 'getdefs') await sendDefaults(m.story);
+    else if (m.t === 'savedef') await saveDefault(m);
     else if (m.t === 'fullscreen') {
       setStatusBarHidden(!!m.on, 'fade');
       NavigationBar.setVisibilityAsync(m.on ? 'hidden' : 'visible').catch(() => {});

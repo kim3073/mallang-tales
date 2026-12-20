@@ -1,0 +1,7 @@
+name: Publish update
+jobs:
+  update:
+    name: OTA update (production)
+    type: update
+    params:
+      channel: production

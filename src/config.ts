@@ -11,3 +11,6 @@ export const PRODUCTS = {
 
 export const FREE_BOOKS = ['deco', 'gdeco', 'pdeco'];
 export const STATE_KEY = 'storybook_app_v2';
+
+// 이 구글 계정으로 로그인하면 꾸미기 화면에 '기본 위치로 저장' 버튼이 보임 (서버 규칙도 이 이메일만 저장 허용)
+export const ADMIN_EMAIL = 'kimsehyun3073@gmail.com';

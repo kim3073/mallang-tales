@@ -1,6 +1,26 @@
 <!DOCTYPE html>
 <html lang="ko">
 <head>
+<script id="phonebox">
+// 노트북(마우스 화면)에서 열면 일반 폰 화면(390×845) 틀 안에 앱을 띄움. 실제 폰처럼 위에 시계·배터리 줄, 아래 시스템 바를 그리고, ⛶ 전체화면이면 둘 다 숨김. 폰·태블릿에서는 그대로.
+(()=>{const PW=390,PH=845,SB=30,NB=24;try{if(window.name==='mlphone'||window.ReactNativeWebView||sessionStorage.getItem('mlphone_off')||!matchMedia('(hover:hover) and (pointer:fine)').matches)return}catch(e){return}
+const D=document,C=D.createElement('style');
+C.textContent='html,body{height:100%!important;overflow:hidden!important;background:#E9DCC6!important}body>:not(#pb){display:none!important}#pb{position:fixed;left:50%;top:50%;z-index:2147483647;width:'+PW+'px;height:'+PH+'px;transform-origin:50% 50%;border-radius:34px;overflow:hidden;box-shadow:0 0 0 10px #2b211b,0 20px 50px #0005;background:#F6ECDC}#pb iframe{position:absolute;left:0;top:'+SB+'px;display:block;width:'+PW+'px;height:'+(PH-SB-NB)+'px;border:0}#pb.fs iframe{top:0;height:'+PH+'px}#pbs,#pbn{position:absolute;left:0;width:100%;background:#F6ECDC;color:#3a2a20}#pbs{top:0;height:'+SB+'px;display:flex;align-items:center;justify-content:space-between;padding:2px 24px 0 28px;box-sizing:border-box;font:600 14px/1 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;letter-spacing:.2px}#pbs .ic{display:flex;gap:5px;align-items:center;font-size:12.5px}#pbn{bottom:0;height:'+NB+'px}#pbn i{position:absolute;left:50%;top:50%;width:110px;height:4px;margin:-2px 0 0 -55px;border-radius:2px;background:#3a2a20a8}#pbh{position:absolute;left:50%;top:9px;width:12px;height:12px;margin-left:-6px;border-radius:50%;background:#0d0d0d;z-index:2;pointer-events:none}#pb.fs #pbs,#pb.fs #pbn{display:none}';
+(D.head||D.documentElement).appendChild(C);
+const go=()=>{const B=D.createElement('div'),F=D.createElement('iframe');B.id='pb';F.name='mlphone';F.setAttribute('allow',"fullscreen 'none'");
+ B.innerHTML='<div id="pbs"><span id="pbc"></span><span class="ic"><svg width="16" height="12" viewBox="0 0 24 18"><path fill="currentColor" d="M12 18l4.2-4.7a6.3 6.3 0 0 0-8.4 0zM12 9.2c2.7 0 5.2 1 7.1 2.8l2.4-2.7A13.6 13.6 0 0 0 12 5.6c-3.6 0-7 1.4-9.5 3.7L4.9 12A10.3 10.3 0 0 1 12 9.2zM12 0C7.4 0 3.2 1.8 0 4.7l2.4 2.7A14.3 14.3 0 0 1 12 3.6c3.7 0 7.1 1.4 9.6 3.8L24 4.7A17.8 17.8 0 0 0 12 0z"/></svg><svg width="15" height="12" viewBox="0 0 15 12"><path fill="currentColor" d="M0 9h2.6v3H0zM4.1 6.5h2.6V12H4.1zM8.2 3.5h2.6V12H8.2zM12.3 0h2.6v12h-2.6z"/></svg><span>85%</span><svg width="23" height="12" viewBox="0 0 23 12"><rect x=".6" y=".6" width="19" height="10.8" rx="2.6" fill="none" stroke="currentColor" stroke-width="1.2"/><rect x="2.2" y="2.2" width="13.6" height="7.6" rx="1.3" fill="currentColor"/><rect x="20.6" y="4" width="2" height="4" rx="1" fill="currentColor"/></svg></span></div><div id="pbn"><i></i></div><div id="pbh"></div>';
+ B.appendChild(F);D.body.appendChild(B);
+ const ck=B.querySelector('#pbc'),tick=()=>{const d=new Date();ck.textContent=(d.getHours()%12||12)+':'+String(d.getMinutes()).padStart(2,'0')};tick();setInterval(tick,5000);
+ const fit=()=>{const k=Math.min(1,(innerHeight-40)/PH,(innerWidth-40)/PW);B.style.transform='translate(-50%,-50%) scale('+k+')'};
+ addEventListener('resize',fit);fit();
+ addEventListener('message',e=>{if(e.source!==F.contentWindow)return;const m=e.data;if(m&&m.t==='mlfs')B.classList.toggle('fs',!!m.on)});
+ F.addEventListener('load',()=>B.classList.remove('fs'));
+ F.onload=()=>{let ok=false;try{const h=F.contentWindow.location.href;ok=!!h&&h!=='about:blank'}catch(e){}
+  if(!ok){try{sessionStorage.setItem('mlphone_off','1')}catch(e){}B.remove();C.remove()}};
+ F.src=location.href};
+if(D.body)go();else D.addEventListener('DOMContentLoaded',go);
+})();
+</script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <title>말랑동화</title>

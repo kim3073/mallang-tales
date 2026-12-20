@@ -1,6 +1,26 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
+<script id="phonebox">
+// 노트북(마우스 화면)에서 열면 일반 폰 화면(390×845) 틀 안에 앱을 띄움. 실제 폰처럼 위에 시계·배터리 줄, 아래 시스템 바를 그리고, ⛶ 전체화면이면 둘 다 숨김. 폰·태블릿에서는 그대로.
+(()=>{const PW=390,PH=845,SB=30,NB=24;try{if(window.name==='mlphone'||window.ReactNativeWebView||sessionStorage.getItem('mlphone_off')||!matchMedia('(hover:hover) and (pointer:fine)').matches)return}catch(e){return}
+const D=document,C=D.createElement('style');
+C.textContent='html,body{height:100%!important;overflow:hidden!important;background:#E9DCC6!important}body>:not(#pb){display:none!important}#pb{position:fixed;left:50%;top:50%;z-index:2147483647;width:'+PW+'px;height:'+PH+'px;transform-origin:50% 50%;border-radius:34px;overflow:hidden;box-shadow:0 0 0 10px #2b211b,0 20px 50px #0005;background:#F6ECDC}#pb iframe{position:absolute;left:0;top:'+SB+'px;display:block;width:'+PW+'px;height:'+(PH-SB-NB)+'px;border:0}#pb.fs iframe{top:0;height:'+PH+'px}#pbs,#pbn{position:absolute;left:0;width:100%;background:#F6ECDC;color:#3a2a20}#pbs{top:0;height:'+SB+'px;display:flex;align-items:center;justify-content:space-between;padding:2px 24px 0 28px;box-sizing:border-box;font:600 14px/1 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;letter-spacing:.2px}#pbs .ic{display:flex;gap:5px;align-items:center;font-size:12.5px}#pbn{bottom:0;height:'+NB+'px}#pbn i{position:absolute;left:50%;top:50%;width:110px;height:4px;margin:-2px 0 0 -55px;border-radius:2px;background:#3a2a20a8}#pbh{position:absolute;left:50%;top:9px;width:12px;height:12px;margin-left:-6px;border-radius:50%;background:#0d0d0d;z-index:2;pointer-events:none}#pb.fs #pbs,#pb.fs #pbn{display:none}';
+(D.head||D.documentElement).appendChild(C);
+const go=()=>{const B=D.createElement('div'),F=D.createElement('iframe');B.id='pb';F.name='mlphone';F.setAttribute('allow',"fullscreen 'none'");
+ B.innerHTML='<div id="pbs"><span id="pbc"></span><span class="ic"><svg width="16" height="12" viewBox="0 0 24 18"><path fill="currentColor" d="M12 18l4.2-4.7a6.3 6.3 0 0 0-8.4 0zM12 9.2c2.7 0 5.2 1 7.1 2.8l2.4-2.7A13.6 13.6 0 0 0 12 5.6c-3.6 0-7 1.4-9.5 3.7L4.9 12A10.3 10.3 0 0 1 12 9.2zM12 0C7.4 0 3.2 1.8 0 4.7l2.4 2.7A14.3 14.3 0 0 1 12 3.6c3.7 0 7.1 1.4 9.6 3.8L24 4.7A17.8 17.8 0 0 0 12 0z"/></svg><svg width="15" height="12" viewBox="0 0 15 12"><path fill="currentColor" d="M0 9h2.6v3H0zM4.1 6.5h2.6V12H4.1zM8.2 3.5h2.6V12H8.2zM12.3 0h2.6v12h-2.6z"/></svg><span>85%</span><svg width="23" height="12" viewBox="0 0 23 12"><rect x=".6" y=".6" width="19" height="10.8" rx="2.6" fill="none" stroke="currentColor" stroke-width="1.2"/><rect x="2.2" y="2.2" width="13.6" height="7.6" rx="1.3" fill="currentColor"/><rect x="20.6" y="4" width="2" height="4" rx="1" fill="currentColor"/></svg></span></div><div id="pbn"><i></i></div><div id="pbh"></div>';
+ B.appendChild(F);D.body.appendChild(B);
+ const ck=B.querySelector('#pbc'),tick=()=>{const d=new Date();ck.textContent=(d.getHours()%12||12)+':'+String(d.getMinutes()).padStart(2,'0')};tick();setInterval(tick,5000);
+ const fit=()=>{const k=Math.min(1,(innerHeight-40)/PH,(innerWidth-40)/PW);B.style.transform='translate(-50%,-50%) scale('+k+')'};
+ addEventListener('resize',fit);fit();
+ addEventListener('message',e=>{if(e.source!==F.contentWindow)return;const m=e.data;if(m&&m.t==='mlfs')B.classList.toggle('fs',!!m.on)});
+ F.addEventListener('load',()=>B.classList.remove('fs'));
+ F.onload=()=>{let ok=false;try{const h=F.contentWindow.location.href;ok=!!h&&h!=='about:blank'}catch(e){}
+  if(!ok){try{sessionStorage.setItem('mlphone_off','1')}catch(e){}B.remove();C.remove()}};
+ F.src=location.href};
+if(D.body)go();else D.addEventListener('DOMContentLoaded',go);
+})();
+</script>
 <script id="appgate">
 (()=>{const id=location.pathname.split('/').filter(Boolean).slice(-2)[0],K='storybook_app_v2';let S={opened:[],own:[],all:false};try{Object.assign(S,JSON.parse(localStorage.getItem(K)||'{}'))}catch(e){}
 if(S.all||S.sub||S.own.includes(id)||['deco','gdeco','pdeco'].includes(id))return;
@@ -306,7 +326,7 @@ const $=id=>document.getElementById(id);
 const PH=id=>id==='lamp'?'<img src="pw/lamp_body.webp" alt=""><span class="flw"><img class="fl" src="pw/lamp_flame.webp" alt=""></span>':`<img src="pw/${id}.webp" alt="">`;
 const stage=$('stage'),drawer=$('drawer'),tools=$('tools');
 let S=300,z=10,sel=null,pg=0,uid=0;const SIZE={};const STATE=PAGES.map(()=>[]);
-function fit(){const app=$('app');const A=$('app').classList,im=A.contains('imm'),fs=document.fullscreenElement;const fx=A.contains("fsx");const h=innerHeight-(fx?0:im?16:(16+46+48+24+(A.contains('dwf')?0:82)));S=Math.floor(Math.min(innerWidth-(fx?0:16),h/1.5,(im||fs)?9999:680));document.documentElement.style.setProperty('--sw',S+'px');STATE[pg].forEach(draw)}
+function fit(){const app=$('app');const A=$('app').classList,im=A.contains('imm'),fs=document.fullscreenElement;const fx=A.contains("fsx");const h=innerHeight-(fx?0:im?16:(16+46+48+24+(A.contains('dwf')?0:82)));S=fx&&window.FXS?FXS():Math.floor(Math.min(innerWidth-(fx?0:16),h/1.5,(im||fs)?9999:680));document.documentElement.style.setProperty('--sw',S+'px');STATE[pg].forEach(draw);window.FXL&&FXL()}
 addEventListener('resize',fit);
 // 파츠 이미지 비율 미리 읽기
 function ratio(id){return new Promise(r=>{if(SIZE[id])return r();const i=new Image();i.onload=()=>{SIZE[id]=i.naturalHeight/i.naturalWidth;r()};i.onerror=()=>{SIZE[id]=1;r()};i.src='pw/'+id+'.webp'})}
@@ -330,7 +350,7 @@ async function add(id){if(playing){toast('✏️ Tap Edit to decorate');return}i
  const el=document.createElement('div');el.className="part pop";el.dataset.sky=PT[id][2]?"1":"0";el.innerHTML=PH(id);stage.appendChild(el);
  const k=have(id);const sky=PT[id][2];const hh=PT[id][0]*(PT[id][3]||1);const o={id,el,x:.5+(k%4)*.08-.12,y:sky?Math.max(.3,.2+hh/2)+(k%3)*.03:Math.min(.86-hh/2,.9)+(k%3)*.02,s:1,f:false,u:++uid};STATE[pg].push(o);
  el.style.zIndex=++z;draw(o);select(o);bind(o);slots();setTimeout(()=>el.classList.remove('pop'),400)}
-function draw(o){const b=PT[o.id][0]*S*1.5*o.s,w=b/(SIZE[o.id]||1)*(PT[o.id][4]||1),h=b*(PT[o.id][3]||1);Object.assign(o.el.style,{width:w+'px',height:h+'px',left:(o.x*S-w/2)+'px',top:(o.y*S*1.5-h/2)+'px'});o.el.classList.toggle('flip',o.f);if(sel===o)placeTools()}
+function draw(o){const b=PT[o.id][0]*S*1.5*o.s,w=b/(SIZE[o.id]||1)*(PT[o.id][4]||1),h=b*(PT[o.id][3]||1);Object.assign(o.el.style,{width:w+'px',height:h+'px',left:(o.x*S-w/2+(window.FXD?FXD(o)[0]:0))+'px',top:(o.y*S*1.5-h/2+(window.FXD?FXD(o)[1]:0))+'px'});o.el.classList.toggle('flip',o.f);if(sel===o)placeTools()}
 function select(o){if(sel)sel.el.classList.remove('sel');sel=o;if(o){o.el.classList.add('sel');placeTools();tools.classList.add('on')}else tools.classList.remove('on')}
 // 겹침 순서: 한 칸씩 (겹쳐 있는 바로 옆 파츠와 자리 바꿈)
 function hit(a,b){const r=a.el.getBoundingClientRect(),q=b.el.getBoundingClientRect();return r.left<q.right&&q.left<r.right&&r.top<q.bottom&&q.top<r.bottom}
@@ -450,14 +470,14 @@ addEventListener('pointerup',e=>{if(!td)return;const d=td;td=null;const tap=Math
  if(tap){d.p.classList.remove('boing');void d.p.offsetWidth;d.p.classList.add('boing');boop();setTimeout(()=>d.p.classList.remove('boing'),500)}},true);
 const _toast=toast;window.toast=t=>{if(F.mode==='read'&&/^✏️/.test(t))return;_toast(t)};
 
-// ── 읽기 모드: 안 꾸민 쪽은 기본 장면으로 ──
+// ── 읽기 모드: 항상 기본 장면으로 (꾸민 장면은 꾸미기 모드에 그대로) ──
 let swap=null,at=0;
 const _save=save;window.save=()=>{if(swap){const t=STATE[swap.n];STATE[swap.n]=swap.real;_save();STATE[swap.n]=t}else _save()};
 function unswap(){if(!swap)return;STATE[swap.n].forEach(o=>o.el.remove());STATE[swap.n]=swap.real;swap=null}
 const _show=show;
 window.show=n=>{clearTimeout(at);unswap();_show(n);
  if(F.mode==='read'){
-  if(!STATE[pg].length&&DEF[pg]){const real=STATE[pg];STATE[pg]=DEF[pg].map(v=>mk(v,pg)).filter(Boolean);STATE[pg].forEach(o=>{stage.appendChild(o.el);draw(o)});swap={n:pg,real}}
+  if(DEF[pg]&&DEF[pg].length){const real=STATE[pg];real.forEach(o=>o.el.remove());STATE[pg]=DEF[pg].map(v=>mk(v,pg)).filter(Boolean);STATE[pg].forEach(o=>{stage.appendChild(o.el);draw(o)});swap={n:pg,real}}
   if(!playing)startPlay();$('pn').textContent='Page '+(pg+1);
  }else fillSlot();
  ub()};
@@ -540,14 +560,92 @@ new MutationObserver(ms=>{for(const m of ms){const n=m.target.nodeType===1?m.tar
 function clamp(){if(busy||!t.classList.contains('on'))return;busy=true;t.style.setProperty('--dx','0px');const a=t.getBoundingClientRect(),b=st.getBoundingClientRect();let dx=0;if(a.left<b.left+6)dx=b.left+6-a.left;else if(a.right>b.right-6)dx=b.right-6-a.right;t.style.setProperty('--dx',Math.round(dx)+'px');requestAnimationFrame(()=>busy=false)}
 new MutationObserver(clamp).observe(t,{attributes:true,attributeFilter:['class','style']});})();
 // full view: works even where the page is not allowed to go true fullscreen (inside a frame or app WebView)
+// 그냥 읽기는 일반 화면도 전체화면과 같은 그림 비율(fsx)로 보이고, ⛶는 진짜 전체화면(fsr)만 켜고 끔
 (()=>{const A=document.getElementById('app'),b=document.getElementById('ovf');if(!A||!b||!window.UIP)return;let was=false;
-const send=on=>{try{window.ReactNativeWebView&&window.ReactNativeWebView.postMessage(JSON.stringify({t:'fullscreen',on}))}catch(_){}};
-b.onclick=e=>{e.stopPropagation();const d=document,el=d.documentElement,on=!A.classList.contains('fsx');
- A.classList.toggle('fsx',on);
+const send=on=>{try{window.ReactNativeWebView&&window.ReactNativeWebView.postMessage(JSON.stringify({t:'fullscreen',on}))}catch(_){}try{if(window.parent!==window)window.parent.postMessage({t:'mlfs',on},'*')}catch(_){}};
+const sync=()=>{const w=true;if(A.classList.contains('fsx')!==w)A.classList.toggle('fsx',w)};
+new MutationObserver(sync).observe(A,{attributes:true,attributeFilter:['class']});sync();
+const r=document.querySelector('.top .r');if(r){b.classList.add('ic');r.appendChild(b)}
+b.onclick=e=>{e.stopPropagation();const d=document,el=d.documentElement,on=!A.classList.contains('fsr');
+ A.classList.toggle('fsr',on);
  if(on){was=A.classList.contains('imm');UIP(true);try{const r=(el.requestFullscreen||el.webkitRequestFullscreen||function(){}).call(el);if(r&&r.catch)r.catch(()=>{})}catch(_){}}
  else{if(!was)UIP(false);try{if(d.fullscreenElement||d.webkitFullscreenElement)(d.exitFullscreen||d.webkitExitFullscreen).call(d)}catch(_){}}
- send(on);setTimeout(()=>dispatchEvent(new Event('resize')),60)};
-document.addEventListener('fullscreenchange',()=>{if(!document.fullscreenElement&&A.classList.contains('fsx')){A.classList.remove('fsx');if(!was)UIP(false);send(false)}});
+ sync();send(on);setTimeout(()=>dispatchEvent(new Event('resize')),60)};
+document.addEventListener('fullscreenchange',()=>{if(!document.fullscreenElement&&A.classList.contains('fsr')){A.classList.remove('fsr');if(!was)UIP(false);sync();send(false)}});
+})();
+</script>
+<script id="fxfill">
+// 전체화면: 양옆(또는 위아래) 최대 5%만 자르고, 남는 곳은 배경 그림을 늘려 채움. 읽기 모드에서는 파츠를 화면 중앙 기준으로 살짝 펼침.
+(()=>{const A=document.getElementById('app'),st=document.getElementById('stage'),bg=document.getElementById('bg'),tx=document.getElementById('txt');if(!A||!st||!bg)return;
+const on=()=>A.classList.contains('fsx');
+const geo=()=>{const W=innerWidth,H=innerHeight,S=window.__fxS||W,sh=S*1.5,tall=W/H<2/3;
+ const KY=tall?Math.min(1.2,1+(H/sh-1)*0.6):0.96,KX=tall?0.96:Math.min(1.2,1+(W/S-1)*0.6);
+ return {W,H,S,sh,tall,KX,KY,L:(W-S)/2,T:(H-sh)/2}};
+window.FXS=()=>{const W=innerWidth,H=innerHeight;const S=W/H<2/3?Math.min(W/0.9,H/1.5):Math.min(W,H/1.35);window.__fxS=S;return S};
+window.FXSPREAD=false;window.FXD=o=>{if(!window.FXSPREAD||!on()||!A.classList.contains('rmode'))return[0,0];const g=geo(),cx=g.L+o.x*g.S,cy=g.T+o.y*g.sh;
+ return[(g.W/2+(cx-g.W/2)*g.KX)-cx,(g.H/2+(cy-g.H/2)*g.KY)-cy]};
+let cv=null;
+window.FXL=()=>{
+ if(!on()){if(cv)cv.style.display='none';bg.style.visibility='';if(tx){tx.style.top='';tx.style.width=''}return}
+ const g=geo();
+ if(tx){const ty=g.T+0.07*g.sh,ny=g.H/2+(ty-g.H/2)*g.KY;tx.style.top=(ny-g.T)+'px';tx.style.width=Math.min(0.86*g.S,0.86*g.W)+'px'}
+ if(!bg.complete||!bg.naturalWidth)return;
+ if(!cv){cv=document.createElement('canvas');cv.id='fxbg';cv.style.cssText='position:fixed;left:0;top:0;z-index:0;pointer-events:none';document.body.appendChild(cv)}
+ const d=Math.min(devicePixelRatio||1,3);cv.width=Math.round(g.W*d);cv.height=Math.round(g.H*d);cv.style.width=g.W+'px';cv.style.height=g.H+'px';cv.style.display='block';
+ const x=cv.getContext('2d');x.setTransform(d,0,0,d,0,0);x.clearRect(0,0,g.W,g.H);
+ const iw=bg.naturalWidth,ih=bg.naturalHeight,RT=0.18,RB=0.40;
+ if(g.tall){const T=g.T;
+  x.drawImage(bg,0,0,iw,RT*ih,g.L,0,g.S,T+RT*g.sh);
+  x.drawImage(bg,0,RT*ih,iw,(1-RT-RB)*ih,g.L,T+RT*g.sh,g.S,(1-RT-RB)*g.sh);
+  x.drawImage(bg,0,(1-RB)*ih,iw,RB*ih,g.L,T+(1-RB)*g.sh,g.S,g.H-(T+(1-RB)*g.sh));
+ }else{const L=g.L,R=0.25;
+  x.drawImage(bg,0,0,R*iw,ih,0,g.T,L+R*g.S,g.sh);
+  x.drawImage(bg,R*iw,0,(1-2*R)*iw,ih,L+R*g.S,g.T,(1-2*R)*g.S,g.sh);
+  x.drawImage(bg,(1-R)*iw,0,R*iw,ih,L+(1-R)*g.S,g.T,g.W-(L+(1-R)*g.S),g.sh);
+ }
+ const v=document.getElementById('veil');
+ if(v&&getComputedStyle(v).display!=='none'){const cs=getComputedStyle(v),c=(cs.backgroundImage.match(/rgba?\([^)]*\)/g)||[]);
+  if(c.length>=2){x.globalAlpha=+cs.opacity;const vh=0.42*g.sh;
+   const gr=x.createLinearGradient(0,g.T,0,g.T+vh);gr.addColorStop(0,c[0]);gr.addColorStop(.45,c[1]);gr.addColorStop(1,c[2]||'rgba(0,0,0,0)');
+   if(g.T>0){x.fillStyle=c[0];x.fillRect(0,0,g.W,g.T)}
+   x.fillStyle=gr;if(g.L>0){x.fillRect(0,g.T,g.L,vh);x.fillRect(g.L+g.S,g.T,g.W-g.L-g.S,vh)}
+   x.globalAlpha=1}}
+ bg.style.visibility='hidden'};
+bg.addEventListener('load',()=>{if(on())FXL()});
+new MutationObserver(()=>{if(typeof fit==='function')fit()}).observe(A,{attributes:true,attributeFilter:['class']});
+})();
+</script>
+<style id="fxfillcss">.app.fsx{overflow:hidden}.app.fsx .stage{overflow:visible;background:transparent;flex:none;position:relative;z-index:1}</style><style id="fsxfit">.app.fsx .top,.app.fsx .nav,.app.fsx .dw,.app.fsx .drawer{width:min(var(--sw),calc(100vw - 12px));box-sizing:border-box}.ov{display:none!important}.app.fsx:not(.fsr) .top,.app.fsx:not(.fsr) .nav{opacity:1;pointer-events:auto}@media (max-width:380px){.app.fsx .top button.ic,.app.fsx #home{width:36px!important;height:36px!important;min-width:36px!important;min-height:36px!important}.app.fsx .top,.app.fsx .top .r{gap:3px!important}}@media (max-width:430px){.app:not(.rmode) #rst .lb{display:none}.app:not(.rmode) #rst{padding:0!important}.app:not(.rmode) .top button.ic,.app:not(.rmode) #home,.app:not(.rmode) #rst{width:38px!important;height:38px!important;min-width:38px!important;min-height:38px!important}.app:not(.rmode) .top,.app:not(.rmode) .top .r{gap:4px!important}}@media (max-width:400px){.app:not(.rmode) .top button.ic,.app:not(.rmode) #home,.app:not(.rmode) #rst{width:36px!important;height:36px!important;min-width:36px!important;min-height:36px!important}.app:not(.rmode) .top,.app:not(.rmode) .top .r{gap:3px!important}}@media (max-width:370px){.app:not(.rmode) .top button.ic,.app:not(.rmode) #home,.app:not(.rmode) #rst{width:34px!important;height:34px!important;min-width:34px!important;min-height:34px!important}.app:not(.rmode) #play{padding:0 6px!important;font-size:12px!important}.app:not(.rmode) .top .t{font-size:13px!important}}@media (max-width:350px){.app:not(.rmode) .top button.ic,.app:not(.rmode) #home,.app:not(.rmode) #rst{width:32px!important;height:32px!important;min-width:32px!important;min-height:32px!important}.app:not(.rmode) .top,.app:not(.rmode) .top .r{gap:2px!important}}</style><style id="decofx">.app.fsx:not(.rmode):not(.imm) .top,.app.fsx:not(.rmode):not(.imm) .nav,.app.fsx:not(.rmode):not(.imm) .dw{position:fixed;left:50%;translate:-50% 0;z-index:9000}.app.fsx:not(.rmode):not(.imm) .top,.app.fsx:not(.rmode):not(.imm) .nav{padding:5px 6px;background:#fff8ecee;border-radius:16px;box-shadow:0 6px 18px #4a332633}.app.fsx:not(.rmode):not(.imm) .top{top:8px}.app.fsx:not(.rmode):not(.imm) .nav{bottom:8px}.app.fsx:not(.rmode):not(.imm) .dw{bottom:calc(14px + var(--navh,58px))}</style><script id="txclamp">
+// 위쪽 바가 떠 있는 동안(전체화면이 아닐 때) 글이 바 밑으로 들어가면 바 바로 아래로 내림
+(()=>{const A=document.getElementById('app'),tx=document.getElementById('txt'),tp=document.querySelector('.top'),nv=document.querySelector('.nav');if(!A||!window.FXL)return;
+const o=window.FXL;window.FXL=function(){const r=o.apply(this,arguments);try{if(tx&&tp&&A.classList.contains('fsx')&&!A.classList.contains('fsr')){const b=tp.getBoundingClientRect().bottom,t=tx.getBoundingClientRect().top;if(b>0&&t<b+10)tx.style.top=((parseFloat(tx.style.top)||0)+(b+10-t))+'px'}}catch(_){}return r};
+if(nv&&window.ResizeObserver)new ResizeObserver(()=>{A.style.setProperty('--navh',nv.offsetHeight+'px')}).observe(nv);
+if(typeof fit==='function')fit()})();
+</script>
+<script id="admdef">
+// 서버 기본 위치: 앱이 서버에서 받은 기본 위치를 쓰고, 관리자 계정이면 '기본 위치로 저장' 버튼을 보여줌
+(()=>{const id=location.pathname.split('/').filter(Boolean).slice(-2)[0],EN=/en\.html$/.test(location.pathname),CK='ml_defs';
+const RN=window.ReactNativeWebView,post=m=>{try{RN&&RN.postMessage(JSON.stringify(m))}catch(e){}};
+const key=n=>id+'_p'+String(n+1).padStart(2,'0');
+function apply(map){const f=window._f;if(!f||!map)return;let hit=false;
+ for(let n=0;n<f.DEF.length+40;n++){const v=map[key(n)];if(Array.isArray(v)&&v.length&&n<PAGES.length){f.DEF[n]=v;if(n===pg)hit=true}}
+ if(hit&&f.F.mode==='read'){try{show(pg)}catch(e){}}}
+try{apply(JSON.parse(localStorage.getItem(CK)||'null'))}catch(e){}
+window.__mtDefs=map=>{try{const old=JSON.parse(localStorage.getItem(CK)||'{}');localStorage.setItem(CK,JSON.stringify(Object.assign(old,map||{})))}catch(e){}apply(map)};
+let btn=null;const A=document.getElementById('app');
+const vis=()=>{if(btn)btn.style.display=A.classList.contains('rmode')?'none':''};
+window.__mtAdmin=on=>{if(!on){if(btn){btn.remove();btn=null}return}
+ if(btn)return;btn=document.createElement('button');btn.id='admsave';btn.type='button';btn.textContent=EN?'⭐ Save as default':'⭐ 기본 위치로 저장';
+ btn.style.cssText='position:fixed;left:50%;top:calc(env(safe-area-inset-top,0px) + 62px);transform:translateX(-50%);z-index:9999;padding:10px 16px;border-radius:999px;border:2px solid #c98a3a;background:#fff3dc;color:#5a3a1a;font:700 15px/1 inherit;box-shadow:0 4px 12px #0003';
+ btn.onclick=e=>{e.stopPropagation();const L=STATE[pg].slice().sort((a,b)=>(+a.el.style.zIndex)-(+b.el.style.zIndex)).map(o=>[o.id,+o.x.toFixed(4),+o.y.toFixed(4),+o.s.toFixed(3),o.f?1:0]);
+  if(!L.length){try{window.toast(EN?'No parts on this page':'이 장면에 파츠가 없어요')}catch(_){}return}
+  btn.disabled=true;post({t:'savedef',id:key(pg),story:id,page:pg+1,items:L})};
+ document.body.appendChild(btn);vis()};
+window.__mtDefSaved=(ok,k,items)=>{if(btn)btn.disabled=false;
+ if(ok&&k){const n=parseInt(k.split('_p')[1],10)-1;if(window._f&&n>=0)window._f.DEF[n]=items;try{const m=JSON.parse(localStorage.getItem(CK)||'{}');m[k]=items;localStorage.setItem(CK,JSON.stringify(m))}catch(e){}}
+ try{window.toast(ok?(EN?'Saved as default for everyone':'모든 사용자 기본 위치로 저장했어요'):(EN?'Save failed':'저장 실패'))}catch(_){}};
+new MutationObserver(vis).observe(A,{attributes:true,attributeFilter:['class']});
+post({t:'getdefs',story:id});
 })();
 </script>
 </body>
