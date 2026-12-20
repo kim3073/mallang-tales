@@ -561,7 +561,7 @@ document.addEventListener('fullscreenchange',()=>{if(!document.fullscreenElement
 })();
 </script>
 <script id="fxfill">
-// 전체화면: 양옆(또는 위아래) 최대 5%만 자르고, 남는 곳은 배경 그림을 늘려 채움. 읽기 모드에서는 파츠를 화면 중앙 기준으로 살짝 펼침.
+// 전체화면: 바형 폰은 양옆 최대 5%만 자르고 위아래는 배경만 늘려 채움(파츠는 그대로). 폴드·태블릿은 원본 그대로 최대한 크게, 남는 곳은 검은색. 읽기 모드에서는 파츠를 화면 중앙 기준으로 살짝 펼침.
 (()=>{const A=document.getElementById('app'),st=document.getElementById('stage'),bg=document.getElementById('bg'),tx=document.getElementById('txt');if(!A||!st||!bg)return;
 const on=()=>A.classList.contains('fsx');
 const geo=()=>{const W=innerWidth,H=innerHeight,S=window.__fxS||W,sh=S*1.5,tall=W/H<2/3;
@@ -572,8 +572,8 @@ window.FXSPREAD=false;window.FXD=o=>{if(!window.FXSPREAD||!on()||!A.classList.co
  return[(g.W/2+(cx-g.W/2)*g.KX)-cx,(g.H/2+(cy-g.H/2)*g.KY)-cy]};
 let cv=null;
 window.FXL=()=>{
- if(!on()){if(cv)cv.style.display='none';bg.style.visibility='';if(tx){tx.style.top='';tx.style.width=''}return}
- const g=geo();
+ if(!on()){st.style.overflow='';if(cv)cv.style.display='none';bg.style.visibility='';if(tx){tx.style.top='';tx.style.width=''}return}
+ const g=geo();st.style.overflow=g.tall?'':'hidden';
  if(tx){const ty=g.T+0.07*g.sh,ny=g.H/2+(ty-g.H/2)*g.KY;tx.style.top=(ny-g.T)+'px';tx.style.width=Math.min(0.86*g.S,0.86*g.W)+'px'}
  if(!bg.complete||!bg.naturalWidth)return;
  if(!cv){cv=document.createElement('canvas');cv.id='fxbg';cv.style.cssText='position:fixed;left:0;top:0;z-index:0;pointer-events:none';document.body.appendChild(cv)}
@@ -584,44 +584,21 @@ window.FXL=()=>{
   x.drawImage(bg,0,0,iw,RT*ih,g.L,0,g.S,T+RT*g.sh);
   x.drawImage(bg,0,RT*ih,iw,(1-RT-RB)*ih,g.L,T+RT*g.sh,g.S,(1-RT-RB)*g.sh);
   x.drawImage(bg,0,(1-RB)*ih,iw,RB*ih,g.L,T+(1-RB)*g.sh,g.S,g.H-(T+(1-RB)*g.sh));
- }else{const L=g.L,R=0.25;
-  x.drawImage(bg,0,0,R*iw,ih,0,g.T,L+R*g.S,g.sh);
-  x.drawImage(bg,R*iw,0,(1-2*R)*iw,ih,L+R*g.S,g.T,(1-2*R)*g.S,g.sh);
-  x.drawImage(bg,(1-R)*iw,0,R*iw,ih,L+(1-R)*g.S,g.T,g.W-(L+(1-R)*g.S),g.sh);
+ }else{x.fillStyle='#000';x.fillRect(0,0,g.W,g.H);x.drawImage(bg,0,0,iw,ih,g.L,g.T,g.S,g.sh);
  }
  const v=document.getElementById('veil');
  if(v&&getComputedStyle(v).display!=='none'){const cs=getComputedStyle(v),c=(cs.backgroundImage.match(/rgba?\([^)]*\)/g)||[]);
   if(c.length>=2){x.globalAlpha=+cs.opacity;const vh=0.42*g.sh;
    const gr=x.createLinearGradient(0,g.T,0,g.T+vh);gr.addColorStop(0,c[0]);gr.addColorStop(.45,c[1]);gr.addColorStop(1,c[2]||'rgba(0,0,0,0)');
    if(g.T>0){x.fillStyle=c[0];x.fillRect(0,0,g.W,g.T)}
-   x.fillStyle=gr;if(g.L>0){x.fillRect(0,g.T,g.L,vh);x.fillRect(g.L+g.S,g.T,g.W-g.L-g.S,vh)}
+   x.fillStyle=gr;if(g.tall&&g.L>0){x.fillRect(0,g.T,g.L,vh);x.fillRect(g.L+g.S,g.T,g.W-g.L-g.S,vh)}
    x.globalAlpha=1}}
  bg.style.visibility='hidden'};
 bg.addEventListener('load',()=>{if(on())FXL()});
 new MutationObserver(()=>{if(typeof fit==='function')fit()}).observe(A,{attributes:true,attributeFilter:['class']});
 })();
 </script>
-<style id="fxfillcss">.app.fsx{overflow:hidden}.app.fsx .stage{overflow:visible;background:transparent;flex:none;position:relative;z-index:1}</style><style id="fsxfit">.app.fsx .top,.app.fsx .nav,.app.fsx .dw,.app.fsx .drawer{width:min(var(--sw),calc(100vw - 12px));box-sizing:border-box}.ov{display:none!important}.app.fsx:not(.fsr) .top,.app.fsx:not(.fsr) .nav{opacity:1;pointer-events:auto}@media (max-width:380px){.app.fsx .top button.ic,.app.fsx #home{width:36px!important;height:36px!important;min-width:36px!important;min-height:36px!important}.app.fsx .top,.app.fsx .top .r{gap:3px!important}}@media (max-width:430px){.app:not(.rmode) #rst .lb{display:none}.app:not(.rmode) #rst{padding:0!important}.app:not(.rmode) .top button.ic,.app:not(.rmode) #home,.app:not(.rmode) #rst{width:38px!important;height:38px!important;min-width:38px!important;min-height:38px!important}.app:not(.rmode) .top,.app:not(.rmode) .top .r{gap:4px!important}}@media (max-width:400px){.app:not(.rmode) .top button.ic,.app:not(.rmode) #home,.app:not(.rmode) #rst{width:36px!important;height:36px!important;min-width:36px!important;min-height:36px!important}.app:not(.rmode) .top,.app:not(.rmode) .top .r{gap:3px!important}}@media (max-width:370px){.app:not(.rmode) .top button.ic,.app:not(.rmode) #home,.app:not(.rmode) #rst{width:34px!important;height:34px!important;min-width:34px!important;min-height:34px!important}.app:not(.rmode) #play{padding:0 6px!important;font-size:12px!important}.app:not(.rmode) .top .t{font-size:13px!important}}@media (max-width:350px){.app:not(.rmode) .top button.ic,.app:not(.rmode) #home,.app:not(.rmode) #rst{width:32px!important;height:32px!important;min-width:32px!important;min-height:32px!important}.app:not(.rmode) .top,.app:not(.rmode) .top .r{gap:2px!important}}</style><style id="decofx">.app.fsx:not(.rmode):not(.imm) .top,.app.fsx:not(.rmode):not(.imm) .nav,.app.fsx:not(.rmode):not(.imm) .dw{position:fixed;left:50%;translate:-50% 0;z-index:9000}.app.fsx:not(.rmode):not(.imm) .top,.app.fsx:not(.rmode):not(.imm) .nav{padding:5px 6px;background:#fff8ecee;border-radius:16px;box-shadow:0 6px 18px #4a332633}.app.fsx:not(.rmode):not(.imm) .top{top:8px}.app.fsx:not(.rmode):not(.imm) .nav{bottom:8px}.app.fsx:not(.rmode):not(.imm) .dw{bottom:calc(14px + var(--navh,58px))}</style><script id="fxmap">
-// 전체화면: 배경이 늘어난 만큼 파츠 위치도 같이 옮김 (어느 화면에서든 파츠가 배경의 같은 자리에 있게). 끌어서 옮길 때도 손가락을 그대로 따라가게 역변환
-(()=>{const A=document.getElementById('app');if(!A||!window.FXS)return;
-const RT=0.18,RB=0.40,R=0.25;
-const G=()=>{const W=innerWidth,H=innerHeight,S=window.__fxS||FXS(),sh=S*1.5;return {W,H,S,sh,tall:W/H<2/3,L:(W-S)/2,T:(H-sh)/2}};
-const act=()=>A.classList.contains('fsx');
-// 한 축 변환: v(스테이지 px) → 화면에 보이는 위치(스테이지 기준 px). n=스테이지 길이, off=스테이지 앞 여백, full=화면 길이, a,b=늘어나는 구간 경계(비율)
-function f1(v,n,off,full,ra,rb){const a=ra*n,b=(1-rb)*n;
- if(v<a)return -off+v*(off+a)/a;
- if(v>b)return b+(v-b)*(full-off-b)/(n-b);return v}
-function i1(d,n,off,full,ra,rb){const a=ra*n,b=(1-rb)*n;
- if(d<a)return (d+off)*a/(off+a);
- if(d>b)return b+(d-b)*(n-b)/(full-off-b);return d}
-function fwd(x,y,g){let px=x*g.S,py=y*g.sh;
- if(g.tall)py=f1(py,g.sh,g.T,g.H,RT,RB);else px=f1(px,g.S,g.L,g.W,R,R);return [px,py]}
-function inv(px,py,g){if(g.tall)py=i1(py,g.sh,g.T,g.H,RT,RB);else px=i1(px,g.S,g.L,g.W,R,R);return [px/g.S,py/g.sh]}
-window.FXD=o=>{if(!act())return[0,0];const g=G(),p=fwd(o.x,o.y,g);return[p[0]-o.x*g.S,p[1]-o.y*g.sh]};
-window.FXMV=(x0,y0,dx,dy)=>{if(!act())return null;const g=G(),p=fwd(x0,y0,g);return inv(p[0]+dx,p[1]+dy,g)};
-try{if(typeof fit==='function')fit()}catch(e){}
-})();
-</script><script id="txclamp">
+<style id="fxfillcss">.app.fsx{overflow:hidden}.app.fsx .stage{overflow:visible;background:transparent;flex:none;position:relative;z-index:1}</style><style id="fsxfit">.app.fsx .top,.app.fsx .nav,.app.fsx .dw,.app.fsx .drawer{width:min(var(--sw),calc(100vw - 12px));box-sizing:border-box}.ov{display:none!important}.app.fsx:not(.fsr) .top,.app.fsx:not(.fsr) .nav{opacity:1;pointer-events:auto}@media (max-width:380px){.app.fsx .top button.ic,.app.fsx #home{width:36px!important;height:36px!important;min-width:36px!important;min-height:36px!important}.app.fsx .top,.app.fsx .top .r{gap:3px!important}}@media (max-width:430px){.app:not(.rmode) #rst .lb{display:none}.app:not(.rmode) #rst{padding:0!important}.app:not(.rmode) .top button.ic,.app:not(.rmode) #home,.app:not(.rmode) #rst{width:38px!important;height:38px!important;min-width:38px!important;min-height:38px!important}.app:not(.rmode) .top,.app:not(.rmode) .top .r{gap:4px!important}}@media (max-width:400px){.app:not(.rmode) .top button.ic,.app:not(.rmode) #home,.app:not(.rmode) #rst{width:36px!important;height:36px!important;min-width:36px!important;min-height:36px!important}.app:not(.rmode) .top,.app:not(.rmode) .top .r{gap:3px!important}}@media (max-width:370px){.app:not(.rmode) .top button.ic,.app:not(.rmode) #home,.app:not(.rmode) #rst{width:34px!important;height:34px!important;min-width:34px!important;min-height:34px!important}.app:not(.rmode) #play{padding:0 6px!important;font-size:12px!important}.app:not(.rmode) .top .t{font-size:13px!important}}@media (max-width:350px){.app:not(.rmode) .top button.ic,.app:not(.rmode) #home,.app:not(.rmode) #rst{width:32px!important;height:32px!important;min-width:32px!important;min-height:32px!important}.app:not(.rmode) .top,.app:not(.rmode) .top .r{gap:2px!important}}</style><style id="decofx">.app.fsx:not(.rmode):not(.imm) .top,.app.fsx:not(.rmode):not(.imm) .nav,.app.fsx:not(.rmode):not(.imm) .dw{position:fixed;left:50%;translate:-50% 0;z-index:9000}.app.fsx:not(.rmode):not(.imm) .top,.app.fsx:not(.rmode):not(.imm) .nav{padding:5px 6px;background:#fff8ecee;border-radius:16px;box-shadow:0 6px 18px #4a332633}.app.fsx:not(.rmode):not(.imm) .top{top:8px}.app.fsx:not(.rmode):not(.imm) .nav{bottom:8px}.app.fsx:not(.rmode):not(.imm) .dw{bottom:calc(14px + var(--navh,58px))}</style><script id="txclamp">
 // 위쪽 바가 떠 있는 동안(전체화면이 아닐 때) 글이 바 밑으로 들어가면 바 바로 아래로 내림
 (()=>{const A=document.getElementById('app'),tx=document.getElementById('txt'),tp=document.querySelector('.top'),nv=document.querySelector('.nav');if(!A||!window.FXL)return;
 const o=window.FXL;window.FXL=function(){const r=o.apply(this,arguments);try{if(tx&&tp&&A.classList.contains('fsx')&&!A.classList.contains('fsr')){const b=tp.getBoundingClientRect().bottom,t=tx.getBoundingClientRect().top;if(b>0&&t<b+10)tx.style.top=((parseFloat(tx.style.top)||0)+(b+10-t))+'px'}}catch(_){}return r};
