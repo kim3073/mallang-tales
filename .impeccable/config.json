@@ -1,0 +1,26 @@
+{
+  "detector": {
+    "ignoreRules": [],
+    "ignoreFiles": [],
+    "ignoreValues": [
+      {
+        "rule": "cream-palette",
+        "value": "*",
+        "files": [
+          "docs/privacy.html"
+        ],
+        "createdAt": "2026-12-16T12:20:10.754Z",
+        "reason": "user confirmed: chose the cream picture-book palette for 말랑동화 over the sky-blue alternative; these pages reuse the app's colors"
+      },
+      {
+        "rule": "cream-palette",
+        "value": "*",
+        "files": [
+          "docs/delete-account.html"
+        ],
+        "createdAt": "2026-12-16T12:20:10.762Z",
+        "reason": "user confirmed: chose the cream picture-book palette for 말랑동화 over the sky-blue alternative; these pages reuse the app's colors"
+      }
+    ]
+  }
+}

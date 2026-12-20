@@ -649,32 +649,42 @@ post({t:'getdefs',story:id});
 {const _pv=window.playVO;if(_pv)window.playVO=function(){const m=document.getElementById('msel');if(m&&m.classList.contains('on'))return;return _pv.apply(this,arguments)};try{const m=document.getElementById('msel');if(m&&m.classList.contains('on')&&window.VO){VO.pause();VO.currentTime=0}}catch(e){}}
 })();
 </script>
-<style id="fxeditcss">
-html .app.fsx.fxe .top,html .app.fsx.fxe .nav,html .app.fsx.fxe .dw{position:fixed;left:50%;translate:-50% 0;z-index:9000;transition:transform .25s ease,opacity .25s ease;opacity:0;pointer-events:none}
-html .app.fsx.fxe .top{top:calc(env(safe-area-inset-top,0px) + 8px);transform:translateY(-160%);background:#fff8ecee;border-radius:16px;box-shadow:0 6px 18px #4a332633;padding:5px 6px}
-html .app.fsx.fxe .nav{bottom:calc(env(safe-area-inset-bottom,0px) + 8px);transform:translateY(160%);background:#fff8ecee;border-radius:16px;box-shadow:0 6px 18px #4a332633;padding:6px 8px;width:min(96vw,560px);box-sizing:border-box}
-html .app.fsx.fxe .dw{display:flex;bottom:calc(env(safe-area-inset-bottom,0px) + 70px);transform:translateY(260%);width:min(96vw,560px);box-sizing:border-box}
-html .app.fsx.fxe.fxes .top,html .app.fsx.fxe.fxes .nav,html .app.fsx.fxe.fxes .dw{transform:none;opacity:1;pointer-events:auto}
-html .app.fsx.fxe::before,html .app.fsx.fxe::after{content:'';position:fixed;left:50%;translate:-50% 0;width:44px;height:5px;border-radius:3px;background:#ffffffaa;box-shadow:0 0 4px #0004;z-index:8999;transition:opacity .2s;pointer-events:none}
-html .app.fsx.fxe::before{top:calc(env(safe-area-inset-top,0px) + 6px)}html .app.fsx.fxe::after{bottom:calc(env(safe-area-inset-bottom,0px) + 6px)}
-html .app.fsx.fxe.fxes::before,html .app.fsx.fxe.fxes::after{opacity:0}
+<style id="fxbtncss">
+#app.fsx.fxedit .top,#app.fsx.fxedit .nav{position:fixed;left:50%;translate:-50% 0;z-index:9000;opacity:0;pointer-events:none;transition:opacity .2s ease;background:#fff8ecee;border-radius:16px;box-shadow:0 6px 18px #4a332633}
+#app.fsx.fxedit .top{top:calc(env(safe-area-inset-top,0px) + 8px);padding:5px 6px}
+#app.fsx.fxedit .nav{bottom:calc(env(safe-area-inset-bottom,0px) + 8px);padding:6px 8px;width:min(96vw,560px);box-sizing:border-box}
+#app.fsx.fxedit .dw,#app.fsx.fxedit #dwt{display:none}
+#app.fsx.fxedit.fxb .top,#app.fsx.fxedit.fxb .nav{opacity:1;pointer-events:auto}
+#app.fsx.fxb.fxedit .dw{display:flex;position:fixed;left:50%;translate:-50% 0;z-index:9000;bottom:calc(env(safe-area-inset-bottom,0px) + 70px);width:min(96vw,560px);box-sizing:border-box}
+#fxbtn{display:none;position:fixed;z-index:9500;width:48px;height:48px;border-radius:12px;background:#fff8ecee;box-shadow:0 4px 14px #0004;border:2px solid #e8d6bb;align-items:center;justify-content:center;touch-action:none;user-select:none;-webkit-user-select:none;cursor:grab}
+#fxbtn svg{width:24px;height:24px;pointer-events:none}
+#fxbtn.on{display:flex}
+#fxbtn.act{background:#e0895c;border-color:#e0895c}#fxbtn.act svg{color:#fff}
 </style>
-<script id="fxedit">
-// 전체화면 꾸미기(수정하기)에서는 위아래 바와 서랍을 숨기고, 화면 끝에서 쓸면 나타남
-(()=>{const A=document.getElementById('app');if(!A)return;let t=null,down=false,sy=null,zone=0;
-const ST=document.getElementById('stage');const on=()=>A.classList.contains('fsx')&&!A.classList.contains('rmode')&&!(ST&&ST.classList.contains('play'));
-const upd=()=>{const v=on();if(A.classList.contains('fxe')!==v){A.classList.toggle('fxe',v);if(!v)A.classList.remove('fxes')}};
-new MutationObserver(upd).observe(A,{attributes:true,attributeFilter:['class']});if(ST)new MutationObserver(upd).observe(ST,{attributes:true,attributeFilter:['class']});upd();
-const hideLater=()=>{clearTimeout(t);t=setTimeout(()=>{if(!down)A.classList.remove('fxes')},4000)};
-const show=()=>{A.classList.add('fxes');hideLater()};
-const inBars=e=>e.target.closest&&e.target.closest('.top,.nav,.dw');
-addEventListener('pointerdown',e=>{if(!A.classList.contains('fxe'))return;
- if(inBars(e)){down=true;clearTimeout(t);return}
- const H=innerHeight;zone=e.clientY<48?1:(e.clientY>H-48?-1:0);sy=zone?e.clientY:null;
- if(!zone&&A.classList.contains('fxes')&&e.target.closest&&e.target.closest('.part'))A.classList.remove('fxes')},true);
-addEventListener('pointermove',e=>{if(sy===null)return;const dy=e.clientY-sy;if((zone===1&&dy>24)||(zone===-1&&dy<-24)){sy=null;show()}},true);
-addEventListener('pointerup',()=>{sy=null;if(down){down=false;hideLater()}},true);
-addEventListener('pointercancel',()=>{sy=null;if(down){down=false;hideLater()}},true);
+<script id="fxbtnjs">
+// 전체화면: 화면을 눌러도 바가 안 나오고, 네모 버튼을 눌러야 위·아래 바와 서랍이 나옴. 버튼은 끌어서 옮길 수 있음
+(()=>{const A=document.getElementById('app'),ST=document.getElementById('stage');if(!A)return;
+const b=document.createElement('div');b.id='fxbtn';b.setAttribute('role','button');b.setAttribute('aria-label','메뉴');
+b.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" style="color:#5a3a1a"><line x1="5" y1="7" x2="19" y2="7"/><line x1="5" y1="12" x2="19" y2="12"/><line x1="5" y1="17" x2="19" y2="17"/></svg>';
+document.body.appendChild(b);
+const K='ml_fxbtn_pos';let pos=null;try{pos=JSON.parse(localStorage.getItem(K)||'null')}catch(e){}
+const place=()=>{const W=innerWidth,H=innerHeight,s=48,m=8;let x=pos?pos.x*W:W-s-14,y=pos?pos.y*H:H/2-s/2;
+ x=Math.max(m,Math.min(W-s-m,x));y=Math.max(m,Math.min(H-s-m,y));b.style.left=x+'px';b.style.top=y+'px'};
+const setc=(el,c,v)=>{if(el.classList.contains(c)!==v)el.classList.toggle(c,v)};
+const sync=()=>{const fs=A.classList.contains('fsx');const ed=fs&&!A.classList.contains('rmode')&&!(ST&&ST.classList.contains('play'));
+ setc(A,'fxedit',ed);setc(b,'on',ed);
+ if(!ed){setc(A,'fxb',false);setc(b,'act',false)}place()};
+new MutationObserver(sync).observe(A,{attributes:true,attributeFilter:['class']});if(ST)new MutationObserver(sync).observe(ST,{attributes:true,attributeFilter:['class']});
+addEventListener('resize',place);sync();
+let sx=0,sy=0,ox=0,oy=0,drag=false,id=null;
+b.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();id=e.pointerId;b.setPointerCapture(id);sx=e.clientX;sy=e.clientY;ox=parseFloat(b.style.left)||0;oy=parseFloat(b.style.top)||0;drag=false});
+b.addEventListener('pointermove',e=>{if(id!==e.pointerId)return;const dx=e.clientX-sx,dy=e.clientY-sy;if(!drag&&Math.hypot(dx,dy)>6){drag=true;b.style.cursor='grabbing'}
+ if(drag){const W=innerWidth,H=innerHeight;const x=Math.max(8,Math.min(W-56,ox+dx)),y=Math.max(8,Math.min(H-56,oy+dy));b.style.left=x+'px';b.style.top=y+'px'}});
+const end=e=>{if(id!==e.pointerId)return;id=null;b.style.cursor='';
+ if(drag){pos={x:parseFloat(b.style.left)/innerWidth,y:parseFloat(b.style.top)/innerHeight};try{localStorage.setItem(K,JSON.stringify(pos))}catch(_){}}
+ else{const v=A.classList.toggle('fxb');b.classList.toggle('act',v)}};
+b.addEventListener('pointerup',end);b.addEventListener('pointercancel',e=>{if(id===e.pointerId){id=null;drag=false}});
+b.addEventListener('click',e=>e.stopPropagation());
 })();
 </script>
 </body>
