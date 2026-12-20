@@ -649,5 +649,33 @@ post({t:'getdefs',story:id});
 {const _pv=window.playVO;if(_pv)window.playVO=function(){const m=document.getElementById('msel');if(m&&m.classList.contains('on'))return;return _pv.apply(this,arguments)};try{const m=document.getElementById('msel');if(m&&m.classList.contains('on')&&window.VO){VO.pause();VO.currentTime=0}}catch(e){}}
 })();
 </script>
+<style id="fxeditcss">
+html .app.fsx.fxe .top,html .app.fsx.fxe .nav,html .app.fsx.fxe .dw{position:fixed;left:50%;translate:-50% 0;z-index:9000;transition:transform .25s ease,opacity .25s ease;opacity:0;pointer-events:none}
+html .app.fsx.fxe .top{top:calc(env(safe-area-inset-top,0px) + 8px);transform:translateY(-160%);background:#fff8ecee;border-radius:16px;box-shadow:0 6px 18px #4a332633;padding:5px 6px}
+html .app.fsx.fxe .nav{bottom:calc(env(safe-area-inset-bottom,0px) + 8px);transform:translateY(160%);background:#fff8ecee;border-radius:16px;box-shadow:0 6px 18px #4a332633;padding:6px 8px;width:min(96vw,560px);box-sizing:border-box}
+html .app.fsx.fxe .dw{display:flex;bottom:calc(env(safe-area-inset-bottom,0px) + 70px);transform:translateY(260%);width:min(96vw,560px);box-sizing:border-box}
+html .app.fsx.fxe.fxes .top,html .app.fsx.fxe.fxes .nav,html .app.fsx.fxe.fxes .dw{transform:none;opacity:1;pointer-events:auto}
+html .app.fsx.fxe::before,html .app.fsx.fxe::after{content:'';position:fixed;left:50%;translate:-50% 0;width:44px;height:5px;border-radius:3px;background:#ffffffaa;box-shadow:0 0 4px #0004;z-index:8999;transition:opacity .2s;pointer-events:none}
+html .app.fsx.fxe::before{top:calc(env(safe-area-inset-top,0px) + 6px)}html .app.fsx.fxe::after{bottom:calc(env(safe-area-inset-bottom,0px) + 6px)}
+html .app.fsx.fxe.fxes::before,html .app.fsx.fxe.fxes::after{opacity:0}
+</style>
+<script id="fxedit">
+// 전체화면 꾸미기(수정하기)에서는 위아래 바와 서랍을 숨기고, 화면 끝에서 쓸면 나타남
+(()=>{const A=document.getElementById('app');if(!A)return;let t=null,down=false,sy=null,zone=0;
+const ST=document.getElementById('stage');const on=()=>A.classList.contains('fsx')&&!A.classList.contains('rmode')&&!(ST&&ST.classList.contains('play'));
+const upd=()=>{const v=on();if(A.classList.contains('fxe')!==v){A.classList.toggle('fxe',v);if(!v)A.classList.remove('fxes')}};
+new MutationObserver(upd).observe(A,{attributes:true,attributeFilter:['class']});if(ST)new MutationObserver(upd).observe(ST,{attributes:true,attributeFilter:['class']});upd();
+const hideLater=()=>{clearTimeout(t);t=setTimeout(()=>{if(!down)A.classList.remove('fxes')},4000)};
+const show=()=>{A.classList.add('fxes');hideLater()};
+const inBars=e=>e.target.closest&&e.target.closest('.top,.nav,.dw');
+addEventListener('pointerdown',e=>{if(!A.classList.contains('fxe'))return;
+ if(inBars(e)){down=true;clearTimeout(t);return}
+ const H=innerHeight;zone=e.clientY<48?1:(e.clientY>H-48?-1:0);sy=zone?e.clientY:null;
+ if(!zone&&A.classList.contains('fxes')&&e.target.closest&&e.target.closest('.part'))A.classList.remove('fxes')},true);
+addEventListener('pointermove',e=>{if(sy===null)return;const dy=e.clientY-sy;if((zone===1&&dy>24)||(zone===-1&&dy<-24)){sy=null;show()}},true);
+addEventListener('pointerup',()=>{sy=null;if(down){down=false;hideLater()}},true);
+addEventListener('pointercancel',()=>{sy=null;if(down){down=false;hideLater()}},true);
+})();
+</script>
 </body>
 </html>
