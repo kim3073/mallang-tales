@@ -639,6 +639,8 @@ window.__mtDefSaved=(ok,k,items)=>{
  if(ok&&k){const n=parseInt(k.split('_p')[1],10)-1;if(window._f&&n>=0)window._f.DEF[n]=items;try{const m=JSON.parse(localStorage.getItem(CK)||'{}');m[k]=items;localStorage.setItem(CK,JSON.stringify(m))}catch(e){}}
  T(ok?(EN?'Saved as default for everyone':'⭐ 모든 사용자 기본 위치로 저장했어요'):(EN?'Save failed':'저장 실패'))};
 post({t:'getdefs',story:id});
+// 처음 고르기 창이 떠 있는 동안에는 내레이션을 시작하지 않음
+{const _pv=window.playVO;if(_pv)window.playVO=function(){const m=document.getElementById('msel');if(m&&m.classList.contains('on'))return;return _pv.apply(this,arguments)};try{const m=document.getElementById('msel');if(m&&m.classList.contains('on')&&window.VO){VO.pause();VO.currentTime=0}}catch(e){}}
 })();
 </script>
 </body>
