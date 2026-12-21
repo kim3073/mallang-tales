@@ -1,6 +1,15 @@
 <!DOCTYPE html>
 <html lang="ko">
 <head>
+<script id="mlprefs">
+// 처음 화면에서 고른 설정: 소리 끄기(ml_mute), 다크 모드(ml_dark)
+(()=>{let M=false,D=false;try{M=localStorage.getItem('ml_mute')==='1';D=localStorage.getItem('ml_dark')==='1'}catch(e){}
+window.__mlMute=M;if(D)document.documentElement.classList.add('dark');
+if(M){const p=HTMLMediaElement.prototype.play;HTMLMediaElement.prototype.play=function(){this.muted=true;return p.apply(this,arguments)};
+ const AC=window.AudioContext||window.webkitAudioContext;
+ if(AC){const W=class extends AC{constructor(...a){super(...a);try{AC.prototype.suspend.call(this)}catch(e){}}resume(){return Promise.resolve()}};window.AudioContext=W;window.webkitAudioContext=W}}
+})();
+</script>
 <script id="phonebox">
 // 노트북(마우스 화면)에서 열면 일반 폰 화면(390×845) 틀 안에 앱을 띄움. 실제 폰처럼 위에 시계·배터리 줄, 아래 시스템 바를 그리고, ⛶ 전체화면이면 둘 다 숨김. 폰·태블릿에서는 그대로.
 (()=>{const PW=390,PH=845,SB=30,NB=24;try{if(window.name==='mlphone'||window.ReactNativeWebView||sessionStorage.getItem('mlphone_off')||!matchMedia('(hover:hover) and (pointer:fine)').matches)return}catch(e){return}
@@ -65,10 +74,24 @@ button{font:inherit;color:var(--ink);cursor:pointer}
 .buy .kk{background:#FEE500;border-color:#E5CE00;box-shadow:0 3px 0 #E5CE00;color:#191919}
 #sx,.mx{min-height:44px;padding:0 22px;background:none;border:0;color:var(--ink2);font-size:15px;text-decoration:underline;text-underline-offset:4px}
 </style>
+<style id="mlhome">
+.hb{display:flex;gap:8px;align-items:center}
+.ib{min-height:44px;min-width:44px;width:44px;padding:0;display:grid;place-items:center;background:var(--card);border:2.5px solid var(--line);border-radius:999px;box-shadow:0 3px 0 var(--line),0 6px 12px #7a5a4520}
+.ib:active{transform:translateY(2px);box-shadow:0 1px 0 var(--line)}
+.ib svg{width:22px;height:22px;stroke:var(--ink);fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+html.dark{--paper:#221c18;--card:#2e2622;--ink:#f1e5d6;--ink2:#cdb8a2;--line:#4b3e35}
+html.dark body{background-image:radial-gradient(#3a302a 1px,transparent 1.2px)}
+html.dark .bn{border-color:#3a302b}
+html.dark .bn .tt,html.dark .bn .lk{background:#2e2622ee;color:var(--ink)}
+html.dark .bn img{filter:brightness(.85)}
+html.dark .bn.lock img{filter:saturate(.45) brightness(.7)}
+html.dark [data-buy=pick]{background:#3a302b}
+html.dark .modal{background:#000a}
+</style>
 </head>
 <body>
 <div class="wrap">
-  <h1><span id="ht">말랑동화</span><button id="lang">EN</button></h1>
+  <h1><span id="ht">말랑동화</span><span class="hb"><button class="ib" id="snd"></button><button class="ib" id="drk"></button><button id="lang">EN</button></span></h1>
   <div class="list" id="list"></div>
 </div>
 <div class="modal" id="login"><div class="card">
@@ -123,6 +146,19 @@ window.__mtState=(st,ev)=>{Object.assign(S,st||{});store();render();
  if(ev==='bought'){$('shop').classList.remove('on')}};
 lang();render();if(RN)post({t:'ready'});
 const q=new URLSearchParams(location.search).get('locked');if(q){history.replaceState(null,'',location.pathname);const b=BOOKS.find(x=>x.id===q);if(b&&!ok(b.id))open(b)}
+</script>
+<script id="mlhomejs">
+// 처음 화면: 소리 켜기/끄기, 다크 모드
+(()=>{const S=document.getElementById('snd'),D=document.getElementById('drk');if(!S||!D)return;
+const ON='<svg viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9z"/><path d="M16.5 8.5a5 5 0 0 1 0 7"/><path d="M19 6a8.5 8.5 0 0 1 0 12"/></svg>';
+const OFF='<svg viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9z"/><path d="M17 9l5 6M22 9l-5 6"/></svg>';
+const MOON='<svg viewBox="0 0 24 24"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/></svg>';
+const SUN='<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M5.3 5.3l1.6 1.6M17.1 17.1l1.6 1.6M5.3 18.7l1.6-1.6M17.1 6.9l1.6-1.6"/></svg>';
+const g=k=>{try{return localStorage.getItem(k)==='1'}catch(e){return false}},p=(k,v)=>{try{localStorage.setItem(k,v?'1':'0')}catch(e){}};
+const draw=()=>{const m=g('ml_mute'),d=g('ml_dark');S.innerHTML=m?OFF:ON;S.setAttribute('aria-label',m?'소리 켜기':'소리 끄기');
+ D.innerHTML=d?SUN:MOON;D.setAttribute('aria-label',d?'밝은 화면':'어두운 화면');document.documentElement.classList.toggle('dark',d)};
+S.onclick=()=>{p('ml_mute',!g('ml_mute'));draw()};D.onclick=()=>{p('ml_dark',!g('ml_dark'));draw()};draw();
+})();
 </script>
 </body>
 </html>

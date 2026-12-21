@@ -1,6 +1,16 @@
 <!DOCTYPE html>
 <html lang="ko">
 <head>
+<script id="mlprefs">
+// 처음 화면에서 고른 설정: 소리 끄기(ml_mute), 다크 모드(ml_dark)
+(()=>{let M=false,D=false;try{M=localStorage.getItem('ml_mute')==='1';D=localStorage.getItem('ml_dark')==='1'}catch(e){}
+window.__mlMute=M;if(D)document.documentElement.classList.add('dark');
+if(M){const p=HTMLMediaElement.prototype.play;HTMLMediaElement.prototype.play=function(){this.muted=true;return p.apply(this,arguments)};
+ const AC=window.AudioContext||window.webkitAudioContext;
+ if(AC){const W=class extends AC{constructor(...a){super(...a);try{AC.prototype.suspend.call(this)}catch(e){}}resume(){return Promise.resolve()}};window.AudioContext=W;window.webkitAudioContext=W}}
+})();
+</script>
+
 <script id="phonebox">
 // 노트북(마우스 화면)에서 열면 일반 폰 화면(390×845) 틀 안에 앱을 띄움. 실제 폰처럼 위에 시계·배터리 줄, 아래 시스템 바를 그리고, ⛶ 전체화면이면 둘 다 숨김. 폰·태블릿에서는 그대로.
 (()=>{const PW=390,PH=845,SB=30,NB=24;try{if(window.name==='mlphone'||window.ReactNativeWebView||sessionStorage.getItem('mlphone_off')||!matchMedia('(hover:hover) and (pointer:fine)').matches)return}catch(e){return}
@@ -256,6 +266,14 @@ button svg.ico{width:20px;height:20px;}.tools svg.ico{width:16px;height:16px}but
 .app.fsx{padding:0}
 .app.fsx .stage{border:0;border-radius:0;box-shadow:none}
 @media (max-width:430px){.app.imm #rst .lb{display:none}.app.imm #rst{width:44px;padding:0}.app.imm .top{padding:5px 6px}}
+</style>
+<style id="mldark">
+html.dark{--paper:#221c18;--card:#2e2622;--ink:#f1e5d6;--ink2:#cdb8a2;--line:#4b3e35}
+html.dark,html.dark body{background:#14110d!important;color:var(--ink)}
+html.dark .top,html.dark .nav,html.dark .ov button,html.dark #fxbtn{background:#2e2622ee!important;border-color:#4b3e35!important;color:var(--ink)}
+html.dark .top *,html.dark .nav *{color:var(--ink)}
+html.dark .slot{background:#3a302b!important}
+html.dark #fxbtn svg{color:#f1e5d6!important}
 </style>
 </head>
 <body>
