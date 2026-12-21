@@ -702,5 +702,93 @@ document.addEventListener('pointerup',e=>{const s=t;t=null;if(!s||!A.classList.c
 document.addEventListener('pointercancel',()=>{t=null},true);
 })();
 </script>
+<style id="mlxcss">
+.mlx-veil{position:fixed;inset:0;z-index:20000;display:flex;align-items:center;justify-content:center;background:#2a1a10a8;opacity:0;transition:opacity .25s}
+.mlx-veil.on{opacity:1}
+.mlx-card{width:min(320px,86vw);background:#FFF8EC;border:3px solid #fff;border-radius:28px;padding:22px 18px 16px;text-align:center;box-shadow:0 6px 0 #E7D3B8,0 18px 40px #4a332655;color:#4A3326;font-family:"Gowun Dodum",sans-serif}
+html.dark .mlx-card{background:#2e2622;border-color:#3a302b;box-shadow:0 6px 0 #4b3e35;color:#f1e5d6}
+.mlx-card h3{margin:10px 0 4px;font-family:Jua,sans-serif;font-weight:normal;font-size:24px}
+.mlx-card p{margin:0 0 14px;font-size:15px;opacity:.85}
+.mlx-btn{min-height:48px;min-width:140px;padding:0 22px;border-radius:18px;border:2.5px solid #E0895C;background:#F6B48A;box-shadow:0 3px 0 #E0895C;font:inherit;font-size:17px;color:#4A3326;cursor:pointer}
+.mlx-stk{position:relative;width:132px;height:132px;margin:4px auto 0;border-radius:50%;overflow:hidden;border:6px solid #fff;box-shadow:0 0 0 4px #F2C94C,0 8px 18px #4a332640;animation:mlxpop .6s cubic-bezier(.2,1.6,.4,1)}
+.mlx-stk img{width:100%;height:100%;object-fit:cover}
+.mlx-stk i{position:absolute;right:6px;bottom:6px;width:38px;height:38px;border-radius:50%;background:#F2C94C;display:grid;place-items:center;font-style:normal;font-size:20px;box-shadow:0 2px 6px #0003}
+@keyframes mlxpop{0%{transform:scale(.2) rotate(-25deg)}100%{transform:scale(1) rotate(0)}}
+.mlx-cf{position:fixed;top:-12px;width:10px;height:14px;border-radius:3px;z-index:20001;pointer-events:none;animation:mlxfall linear forwards}
+@keyframes mlxfall{to{transform:translateY(110vh) rotate(720deg)}}
+.mlx-coach{position:fixed;inset:0;z-index:19000;background:#2a1a1066;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;opacity:0;transition:opacity .25s}
+.mlx-coach.on{opacity:1}
+.mlx-coach .bub{background:#FFF8EC;color:#4A3326;border-radius:20px;padding:14px 18px;max-width:300px;text-align:center;font-size:17px;line-height:1.5;box-shadow:0 6px 18px #0004;font-family:"Gowun Dodum",sans-serif}
+.mlx-hand{position:fixed;width:64px;height:64px;z-index:19001;pointer-events:none;animation:mlxdrag 2.2s ease-in-out infinite}
+@keyframes mlxdrag{0%{transform:translate(0,0) scale(1);opacity:0}10%{opacity:1}25%{transform:translate(0,0) scale(.85)}75%{transform:translate(var(--dx),var(--dy)) scale(.85);opacity:1}90%{transform:translate(var(--dx),var(--dy)) scale(1);opacity:0}100%{opacity:0}}
+.mlx-bed{position:fixed;inset:0;z-index:15000;pointer-events:none;background:#1a0f0599;transition:background 1.2s}
+.mlx-bed.end{background:#000;pointer-events:auto;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:12px;color:#f1e5d6;font-family:Jua,sans-serif;font-size:28px}
+.mlx-bed.end small{font-family:"Gowun Dodum",sans-serif;font-size:14px;opacity:.7}
+</style>
+<script id="mlxjs">
+// 이어서 읽기 기록, 첫 꾸미기 안내, 다 읽으면/꾸미면 스티커, 꾸민 장면 앨범 저장, 잠자리 모드
+(()=>{try{
+const F=window._f.F,SM=window._f.setMode;
+const ID=location.pathname.split('/').slice(-2,-1)[0]||'deco';
+const EN=document.documentElement.lang==='en';
+const T=EN?{coach:'Press and drag a picture from the drawer onto the page!',ok:'Got it',got:'You got a sticker!',r:'You read the whole story',d:'You decorated to the end',night:'Good night',tap:'Tap to go back'}
+          :{coach:'서랍에서 그림을 꾹 눌러 그림 위로 끌어다 놓아 보세요!',ok:'알겠어요',got:'스티커를 받았어요!',r:'끝까지 읽었어요',d:'끝까지 꾸몄어요',night:'잘 자요',tap:'누르면 돌아가요'};
+const ls={g:(k,d)=>{try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}},s:(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+const $=id=>document.getElementById(id);
+
+// ── 이어서 읽기 기록 ──
+const rec=()=>{try{ls.s('ml_last',{id:ID,pg,lang:EN?'en':'ko',m:F.mode||'read',t:Date.now()})}catch(e){}};
+const _show=window.show;window.show=function(n){const r=_show.apply(this,arguments);rec();return r};
+
+// ── 잠자리 모드 ──
+const BED=ls.g('ml_bed',0)===1;let bedEl=null;
+function bedSync(){const on=BED&&F.mode==='read';if(on&&!bedEl){bedEl=document.createElement('div');bedEl.className='mlx-bed';document.body.appendChild(bedEl)}
+ if(!on&&bedEl){bedEl.remove();bedEl=null}try{VO.volume=on?0.6:1}catch(e){}if(on&&!F.auto){F.auto=1;try{localStorage.setItem(KEY+'_feat',JSON.stringify(F));const a=$('autob');if(a){a.textContent=EN?a.textContent:'⏩ 자동 넘김 켜짐';a.classList.remove('off')}}catch(e){}}}
+
+// ── 첫 꾸미기 안내 ──
+function coach(){if(ls.g('ml_coach',0)||F.mode!=='deco')return;const dw=document.querySelector('.drawer .slot:not(.fill)')||document.querySelector('.drawer');if(!dw)return;
+ ls.s('ml_coach',1);const r=dw.getBoundingClientRect(),st=$('stage').getBoundingClientRect();
+ const c=document.createElement('div');c.className='mlx-coach';c.innerHTML='<div class="bub">'+T.coach+'</div><button class="mlx-btn">'+T.ok+'</button>';
+ const h=document.createElement('div');h.className='mlx-hand';h.innerHTML='<svg viewBox="0 0 64 64"><path d="M26 30V12a5 5 0 0 1 10 0v14l2-1a5 5 0 0 1 5 1l1 1a5 5 0 0 1 5 2l1 1a5 5 0 0 1 4 5v10c0 9-7 15-16 15h-2c-6 0-10-3-13-8l-8-12a5 5 0 0 1 8-6z" fill="#fff" stroke="#4A3326" stroke-width="3" stroke-linejoin="round"/></svg>';
+ const x0=r.left+r.width/2-20,y0=r.top+r.height/2-10;h.style.left=x0+'px';h.style.top=y0+'px';
+ h.style.setProperty('--dx',(st.left+st.width*.5-x0-20)+'px');h.style.setProperty('--dy',(st.top+st.height*.55-y0)+'px');
+ document.body.append(c,h);requestAnimationFrame(()=>c.classList.add('on'));
+ const close=()=>{c.remove();h.remove()};c.querySelector('button').onclick=close;setTimeout(close,9000)}
+let lastMode=null;const modeWatch=()=>{const msel=$('msel');if(msel&&msel.classList.contains('on'))return;if(F.mode===lastMode)return;lastMode=F.mode;rec();bedSync();if(F.mode==='deco')setTimeout(coach,700)};
+new MutationObserver(modeWatch).observe($('app'),{attributes:true,attributeFilter:['class']});if($('msel'))new MutationObserver(modeWatch).observe($('msel'),{attributes:true,attributeFilter:['class']});
+
+// ── 스티커 ──
+function confetti(){const C=['#F6B48A','#F2A7B6','#BFE0F2','#BFE3C8','#F2C94C'];for(let i=0;i<36;i++){const d=document.createElement('div');d.className='mlx-cf';d.style.left=Math.random()*100+'vw';d.style.background=C[i%5];d.style.animationDuration=(1.6+Math.random()*1.4)+'s';d.style.animationDelay=(Math.random()*.4)+'s';document.body.appendChild(d);setTimeout(()=>d.remove(),3600)}}
+function award(k){const S=ls.g('ml_stickers',{});S[ID]=S[ID]||{};if(S[ID][k])return false;S[ID][k]=Date.now();ls.s('ml_stickers',S);
+ const v=document.createElement('div');v.className='mlx-veil';v.innerHTML='<div class="mlx-card"><div class="mlx-stk"><img src="../covers/'+ID+'_b.jpg" alt=""><i>'+(k==='r'?'⭐':'🎨')+'</i></div><h3>'+T.got+'</h3><p>'+(k==='r'?T.r:T.d)+'</p><button class="mlx-btn">'+T.ok+'</button></div>';
+ document.body.appendChild(v);requestAnimationFrame(()=>v.classList.add('on'));confetti();v.querySelector('button').onclick=()=>v.remove();return true}
+VO.addEventListener('ended',()=>{if(F.mode!=='read'||pg!==PAGES.length-1)return;
+ const got=award('r');
+ if(BED){setTimeout(()=>{if(!bedEl)return;bedEl.classList.add('end');bedEl.innerHTML='🌙<div>'+T.night+'</div><small>'+T.tap+'</small>';bedEl.onclick=()=>{location.href='../index.html'}},got?2600:900)}});
+
+// ── 꾸민 장면 앨범 (기기 안 IndexedDB) ──
+const DB=()=>new Promise((res,rej)=>{const q=indexedDB.open('mlalbum',1);q.onupgradeneeded=()=>q.result.createObjectStore('p');q.onsuccess=()=>res(q.result);q.onerror=()=>rej(q.error)});
+const put=(k,v)=>DB().then(d=>new Promise(r=>{const t=d.transaction('p','readwrite');v==null?t.objectStore('p').delete(k):t.objectStore('p').put(v,k);t.oncomplete=r;t.onerror=r}));
+const L=(src)=>new Promise(r=>{const i=new Image();i.onload=()=>r(i);i.onerror=()=>r(null);i.src=src});
+async function snap(n){const W=540,H=810,c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d');
+ const bg=await L(PAGES[n].bg+'/bg.jpg');if(bg){const s=Math.max(W/bg.width,H/bg.height);x.drawImage(bg,(W-bg.width*s)/2,(H-bg.height*s)/2,bg.width*s,bg.height*s)}
+ const ps=STATE[n].slice().sort((a,b)=>(+a.el.style.zIndex)-(+b.el.style.zIndex));
+ for(const o of ps){const P=PT[o.id];if(!P)continue;const im=await L('pw/'+o.id+'.webp');if(!im)continue;
+  const b=P[0]*W*1.5*o.s,w=b/(im.naturalHeight/im.naturalWidth)*(P[4]||1),h=b*(P[3]||1);x.save();x.translate(o.x*W,o.y*H);if(o.f)x.scale(-1,1);x.drawImage(im,-w/2,-h/2,w,h);x.restore()}
+ const t=PAGES[n].t||'';x.font='22px "Gowun Dodum",sans-serif';x.fillStyle='#fff';x.shadowColor='#0009';x.shadowBlur=6;let line='',y=56;const mw=W*.84;
+ for(const ch of t.split(' ')){const tt=line?line+' '+ch:ch;if(x.measureText(tt).width>mw&&line){x.fillText(line,W*.08,y);y+=33;line=ch}else line=tt}if(line)x.fillText(line,W*.08,y);
+ try{return c.toDataURL('image/jpeg',.72)}catch(e){return null}}
+const key=n=>ID+'_'+(EN?'en':'ko')+'_'+String(n+1).padStart(2,'0');
+$('play').addEventListener('click',()=>setTimeout(async()=>{if(F.mode!=='deco')return;const n=pg;
+ if(DONE[n]){const img=await snap(n);if(img)put(key(n),{id:ID,pg:n,lang:EN?'en':'ko',img,t:Date.now()});if(n===PAGES.length-1)award('d')}},60));
+$('reset').addEventListener('click',()=>setTimeout(()=>{if(!DONE[pg])put(key(pg),null)},60));
+
+// ── 처음 화면에서 '이어서 읽기'로 열었을 때 ──
+const q=new URLSearchParams(location.search),qm=q.get('m'),qp=parseInt(q.get('pg'),10);
+if(qm){history.replaceState(null,'',location.pathname);setTimeout(()=>{const m=$('msel');if(m)m.classList.remove('on');SM(qm==='deco'?'deco':'read',1);modeWatch();
+ if(qp>0&&qp<PAGES.length){window.show(qp);try{playVO()}catch(e){}}},50)}
+modeWatch();
+}catch(e){console.log('mlx',e)}})();
+</script>
 </body>
 </html>

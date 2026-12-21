@@ -161,7 +161,7 @@ $('sx').onclick=()=>$('shop').classList.remove('on');
 $('g_x').onclick=()=>$('gate').classList.remove('on');
 $('g_in').addEventListener('keydown',e=>{if(e.key==='Enter')$('g_ok').click()});
 const DEL='https://kim3073.github.io/mallang-tales/delete-account.html';
-$('delacc').onclick=()=>{if(RN)post({t:'open',url:DEL});else window.open(DEL,'_blank')};
+$('delacc').onclick=()=>{if(RN)post({t:'open',url:DEL});else{const a=document.createElement('a');a.href=DEL;a.target='_blank';a.rel='noopener';a.click()}};
 $('li_x').onclick=()=>$('login').classList.remove('on');
 document.querySelectorAll('[data-login]').forEach(x=>x.onclick=()=>{if(RN){post({t:'login',provider:x.dataset.login});return}S.user=x.dataset.login;store();$('login').classList.remove('on');showShop()});
 $('lang').onclick=()=>{LANG=LANG==='en'?'ko':'en';try{localStorage.setItem(LK,LANG)}catch(e){}lang();render()};
@@ -184,6 +184,91 @@ const draw=()=>{const m=g('ml_mute'),d=g('ml_dark');S.innerHTML=m?OFF:ON;S.setAt
  D.innerHTML=d?SUN:MOON;D.setAttribute('aria-label',d?'밝은 화면':'어두운 화면');document.documentElement.classList.toggle('dark',d)};
 const tell=()=>{try{window.ReactNativeWebView&&ReactNativeWebView.postMessage(JSON.stringify({t:'theme',dark:g('ml_dark')}));window.ReactNativeWebView&&ReactNativeWebView.postMessage(JSON.stringify({t:'fullscreen',on:false}))}catch(e){}};
 S.onclick=()=>{p('ml_mute',!g('ml_mute'));draw()};D.onclick=()=>{p('ml_dark',!g('ml_dark'));draw();tell()};draw();tell();
+})();
+</script>
+<style id="mlhx">
+.cont{display:none;align-items:center;gap:12px;width:100%;margin:0 0 12px;padding:10px 12px;background:var(--card);border:3px solid #fff;border-radius:20px;box-shadow:0 4px 0 var(--line),0 10px 18px #7a5a4524;text-align:left;cursor:pointer}
+.cont.on{display:flex}
+.cont img{width:52px;height:52px;border-radius:14px;object-fit:cover;flex:none}
+.cont .ct{flex:1;min-width:0}
+.cont .ct small{display:block;font-size:13px;color:var(--ink2)}
+.cont .ct b{display:block;font-family:Jua,sans-serif;font-weight:normal;font-size:19px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cont .go{width:40px;height:40px;border-radius:50%;background:var(--apricot);display:grid;place-items:center;flex:none}
+.cont .go svg{width:18px;height:18px;fill:#4A3326}
+.pills{display:flex;gap:8px;margin:0 0 12px}
+.pill{flex:1;min-height:46px;padding:0 8px;display:flex;align-items:center;justify-content:center;gap:6px;background:var(--card);border:2.5px solid var(--line);border-radius:16px;box-shadow:0 3px 0 var(--line);font-size:14.5px;white-space:nowrap}
+.pill svg{width:20px;height:20px;flex:none;stroke:var(--ink);fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.pill.on{background:#3b3357;border-color:#2a2440;color:#f4ecff;box-shadow:0 3px 0 #2a2440}
+.pill.on svg{stroke:#f4ecff}
+.pill:active{transform:translateY(2px);box-shadow:0 1px 0 var(--line)}
+.bn .bd{position:absolute;right:10px;top:50%;translate:0 -50%;z-index:1;display:flex;gap:4px}
+.bn .bd i{width:30px;height:30px;border-radius:50%;background:#fff8ecee;display:grid;place-items:center;font-style:normal;font-size:15px;box-shadow:0 2px 6px #4a332620}
+html.dark .bn .bd i{background:#2e2622ee}
+.bn.go{transform:scale(1.04);opacity:.0;transition:transform .22s ease-in,opacity .22s ease-in}
+.sheet{width:min(420px,100%);max-height:86vh;overflow:auto;background:var(--card);border:3px solid #fff;border-radius:28px;padding:20px 16px 14px;box-shadow:0 6px 0 var(--line),0 18px 40px #4a332640;text-align:center}
+html.dark .sheet{border-color:#3a302b}
+.sheet h2{margin:0 0 14px;font-family:Jua,sans-serif;font-weight:normal;font-size:22px;color:var(--ink)}
+.sgrid{display:grid;grid-template-columns:repeat(2,1fr);gap:12px 10px;margin-bottom:12px}
+.sg{display:flex;flex-direction:column;align-items:center;gap:4px;font-size:13px;color:var(--ink2)}
+.sg .c{position:relative;width:84px;height:84px;border-radius:50%;overflow:hidden;border:4px solid #fff;box-shadow:0 0 0 3px #F2C94C}
+.sg .c img{width:100%;height:100%;object-fit:cover}
+.sg .c i{position:absolute;right:2px;bottom:2px;width:26px;height:26px;border-radius:50%;background:#F2C94C;display:grid;place-items:center;font-style:normal;font-size:14px}
+.sg.no .c{box-shadow:0 0 0 3px var(--line);filter:grayscale(1) opacity(.35)}
+.agrid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:12px}
+.agrid img{width:100%;aspect-ratio:2/3;object-fit:cover;border-radius:12px;border:2px solid #fff;box-shadow:0 2px 6px #4a332630;cursor:pointer}
+.ah{grid-column:1/-1;text-align:left;font-family:Jua,sans-serif;font-size:16px;color:var(--ink);margin-top:6px}
+.aempty{padding:18px 6px 22px;color:var(--ink2);font-size:15px;line-height:1.6}
+.view{position:fixed;inset:0;z-index:200;display:none;flex-direction:column;align-items:center;justify-content:center;gap:12px;background:#000d;padding:16px}
+.view.on{display:flex}
+.view img{max-width:100%;max-height:78vh;border-radius:14px}
+</style>
+<script id="mlhxjs">
+// 처음 화면: 이어서 읽기, 스티커 모음, 내가 꾸민 동화, 잠자리 모드, 책 여는 효과, 다 읽은 표시
+(()=>{const $=id=>document.getElementById(id);
+const ls={g:(k,d)=>{try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}},s:(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+const X={ko:{cont:'이어서 읽기',pg:'쪽',stk:'스티커',alb:'내가 꾸민 동화',bed:'잠자리',bedon:'잠자리 켜짐',r:'끝까지 읽기',d:'끝까지 꾸미기',sh:'내 스티커',ah:'내가 꾸민 동화',empty:'아직 꾸민 장면이 없어요.<br>내가 꾸미기에서 저장하면 여기에 모여요.',x:'닫기'},
+ en:{cont:'Continue',pg:'p.',stk:'Stickers',alb:'My pages',bed:'Bedtime',bedon:'Bedtime on',r:'Read it all',d:'Decorated it all',sh:'My stickers',ah:'My decorated pages',empty:'No decorated pages yet.<br>Save a page in Decorate to see it here.',x:'Close'}};
+const L=()=>X[document.documentElement.lang==='en'?'en':'ko'];
+const ICO={stk:'<svg viewBox="0 0 24 24"><path d="M12 3l2.6 5.6 6.1.7-4.5 4.2 1.2 6L12 16.6 6.6 19.5l1.2-6L3.3 9.3l6.1-.7z"/></svg>',
+ alb:'<svg viewBox="0 0 24 24"><rect x="3.5" y="4.5" width="17" height="15" rx="3"/><circle cx="9" cy="10" r="1.8"/><path d="M20 16l-5-5-8 8"/></svg>',
+ bed:'<svg viewBox="0 0 24 24"><path d="M3 18V7M3 13h18v5M21 18v-3a3 3 0 0 0-3-3h-7v1"/><circle cx="7" cy="10.5" r="1.6"/></svg>'};
+const head=document.querySelector('.wrap h1');
+const cont=document.createElement('button');cont.className='cont';cont.id='cont';
+const pills=document.createElement('div');pills.className='pills';
+pills.innerHTML='<button class="pill" id="p_stk"></button><button class="pill" id="p_alb"></button><button class="pill" id="p_bed"></button>';
+head.after(cont,pills);
+const sm=document.createElement('div');sm.className='modal';sm.id='stkm';sm.innerHTML='<div class="sheet"><h2 id="sm_t"></h2><div class="sgrid" id="sgrid"></div><button class="mx" id="sm_x"></button></div>';
+const am=document.createElement('div');am.className='modal';am.id='albm';am.innerHTML='<div class="sheet"><h2 id="am_t"></h2><div class="agrid" id="agrid"></div><button class="mx" id="am_x"></button></div>';
+const vw=document.createElement('div');vw.className='view';vw.id='view';vw.innerHTML='<img id="vimg" alt=""><button class="mx" id="v_x" style="color:#fff"></button>';
+document.body.append(sm,am,vw);
+const nm=id=>{const b=BOOKS.find(x=>x.id===id);return b?(document.documentElement.lang==='en'?b.e:b.t):''};
+function draw(){const T=L(),S=ls.g('ml_stickers',{});let n=0;BOOKS.forEach(b=>{if(S[b.id]&&S[b.id].r)n++;if(S[b.id]&&S[b.id].d)n++});
+ $('p_stk').innerHTML=ICO.stk+T.stk+' '+n+'/'+BOOKS.length*2;$('p_alb').innerHTML=ICO.alb+T.alb;
+ const bed=ls.g('ml_bed',0)===1;$('p_bed').innerHTML=ICO.bed+(bed?T.bedon:T.bed);$('p_bed').classList.toggle('on',bed);
+ const c=ls.g('ml_last',null);if(c&&BOOKS.find(b=>b.id===c.id)&&ok(c.id)){cont.innerHTML='<img src="covers/'+c.id+'_b.jpg" alt=""><span class="ct"><small>'+T.cont+'</small><b>'+nm(c.id)+' · '+(document.documentElement.lang==='en'?T.pg+' '+(c.pg+1):(c.pg+1)+T.pg)+'</b></span><span class="go"><svg viewBox="0 0 24 24"><path d="M8 5l11 7-11 7z"/></svg></span>';cont.classList.add('on')}else cont.classList.remove('on');
+ document.querySelectorAll('#list .bn').forEach((d,i)=>{const b=BOOKS[i];if(!b||d.classList.contains('lock'))return;const s=S[b.id]||{};if(!s.r&&!s.d)return;
+  const e=document.createElement('span');e.className='bd';e.innerHTML=(s.r?'<i>⭐</i>':'')+(s.d?'<i>🎨</i>':'');d.appendChild(e)});
+ $('sm_t').textContent=T.sh;$('sm_x').textContent=T.x;$('am_t').textContent=T.ah;$('am_x').textContent=T.x;$('v_x').textContent=T.x}
+const _render=render;window.render=render=function(){_render();draw()};
+const _lang=lang;window.lang=lang=function(){_lang();draw()};
+cont.onclick=()=>{const c=ls.g('ml_last',null);if(!c)return;location.href=c.id+'/'+(c.lang==='en'?'en.html':'index.html')+'?m='+(c.m==='deco'?'deco':'read')+'&pg='+c.pg};
+$('p_bed').onclick=()=>{ls.s('ml_bed',ls.g('ml_bed',0)===1?0:1);draw()};
+$('p_stk').onclick=()=>{const T=L(),S=ls.g('ml_stickers',{});$('sgrid').innerHTML=BOOKS.map(b=>['r','d'].map(k=>{const has=S[b.id]&&S[b.id][k];
+  return '<div class="sg'+(has?'':' no')+'"><div class="c"><img src="covers/'+b.id+'_b.jpg" alt=""><i>'+(k==='r'?'⭐':'🎨')+'</i></div>'+nm(b.id)+'<br>'+(k==='r'?T.r:T.d)+'</div>'}).join('')).join('');$('stkm').classList.add('on')};
+$('sm_x').onclick=()=>$('stkm').classList.remove('on');
+const all=()=>new Promise(res=>{try{const q=indexedDB.open('mlalbum',1);q.onupgradeneeded=()=>q.result.createObjectStore('p');q.onsuccess=()=>{const t=q.result.transaction('p').objectStore('p').getAll();t.onsuccess=()=>res(t.result||[]);t.onerror=()=>res([])};q.onerror=()=>res([])}catch(e){res([])}});
+$('p_alb').onclick=async()=>{const T=L(),A=await all();const g=$('agrid');
+ if(!A.length){g.style.display='block';g.innerHTML='<div class="aempty">'+T.empty+'</div>'}
+ else{g.style.display='';A.sort((a,b)=>a.id===b.id?a.pg-b.pg:BOOKS.findIndex(x=>x.id===a.id)-BOOKS.findIndex(x=>x.id===b.id));let h='',last='';
+  A.forEach((a,i)=>{if(a.id!==last){h+='<div class="ah">'+nm(a.id)+'</div>';last=a.id}h+='<img data-i="'+i+'" src="'+a.img+'" alt="">'});g.innerHTML=h;
+  g.querySelectorAll('img[data-i]').forEach(im=>im.onclick=()=>{$('vimg').src=A[+im.dataset.i].img;$('view').classList.add('on')})}
+ $('albm').classList.add('on')};
+$('am_x').onclick=()=>$('albm').classList.remove('on');$('v_x').onclick=()=>$('view').classList.remove('on');
+// 책 여는 효과
+const _open=open;
+document.getElementById('list').addEventListener('click',e=>{const d=e.target.closest('.bn');if(!d||d.classList.contains('lock'))return;e.stopPropagation();const i=[...d.parentNode.children].indexOf(d),b=BOOKS[i];if(!b)return;
+ d.classList.add('go');setTimeout(()=>_open(b),200)},true);
+draw();
 })();
 </script>
 </body>
