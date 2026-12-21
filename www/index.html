@@ -137,7 +137,7 @@ const TX={ko:{h:'말랑동화',b:'EN',pick:'이 책 열기',one:'이 동화 1편
  en:{h:'Mallang Tales',b:'한국어',pick:'Open this book',one:'This story',set:'Pick 10 books',sub:'1-month pass',left:' left',x:'Close',lt:'Sign in',lg:'Continue with Google',lk:'Continue with Kakao',gt:'For grown-ups',gok:'OK',del:'Delete account',delq:'Open the account deletion request page?',subn:'The 1-month pass renews automatically every month. You can cancel anytime in Play Store › Payments & subscriptions.'}};
 function lang(){const T=TX[LANG];document.documentElement.lang=LANG;$('ht').textContent=T.h;$('lang').textContent=T.b;
  ['pick','one','set','sub'].forEach(k=>$('l_'+k).textContent=T[k]);$('sx').textContent=T.x;$('li_x').textContent=T.x;$('li_t').textContent=T.lt;$('li_g').textContent=T.lg;$('li_k').textContent=T.lk;$('g_t').textContent=T.gt;$('g_ok').textContent=T.gok;$('g_x').textContent=T.x;$('delacc').textContent=T.del;$('subn').textContent=T.subn}
-const FREE=['deco','bdeco','gdeco'],K='storybook_app_v2',$=id=>document.getElementById(id);
+const FREE=['deco','bdeco','gdeco','sdeco','pdeco'],K='storybook_app_v2',$=id=>document.getElementById(id);
 let S={opened:[],own:[],all:false,picks:0,sub:false,user:null};try{Object.assign(S,JSON.parse(localStorage.getItem(K)||'{}'))}catch(e){}
 const store=()=>{try{localStorage.setItem(K,JSON.stringify(S))}catch(e){}};
 const ok=id=>S.all||S.sub||S.own.includes(id)||FREE.includes(id);
