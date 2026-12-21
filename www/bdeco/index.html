@@ -671,9 +671,9 @@ post({t:'getdefs',story:id});
 #app.fsr.fxedit .top,#app.fsr.fxedit .nav{position:fixed;left:50%;translate:-50% 0;z-index:9000;opacity:0;pointer-events:none;transition:opacity .2s ease;background:#fff8ecee;border-radius:16px;box-shadow:0 6px 18px #4a332633}
 #app.fsr.fxedit .top{top:calc(env(safe-area-inset-top,0px) + 8px);padding:5px 6px}
 #app.fsr.fxedit .nav{bottom:calc(env(safe-area-inset-bottom,0px) + 8px);padding:6px 8px;width:min(96vw,560px);box-sizing:border-box}
-#app.fsr.fxedit .dw,#app.fsr.fxedit #dwt{display:none}
+#app.fsr.fxedit .dw,#app.fsr.fxedit #dwt{display:none}#app.fsr.fxedit.fxb #dwt{display:inline-block!important}
 #app.fsr.fxedit.fxb .top,#app.fsr.fxedit.fxb .nav{opacity:1;pointer-events:auto}
-#app.fsx.fxb.fxedit .dw{display:flex;position:fixed;left:50%;translate:-50% 0;z-index:9000;bottom:calc(env(safe-area-inset-bottom,0px) + 70px);width:min(96vw,560px);box-sizing:border-box}
+#app.fsr.fxb.fxedit:not(.dwf) .dw{display:flex;position:fixed;left:50%;translate:-50% 0;z-index:9000;bottom:calc(env(safe-area-inset-bottom,0px) + 70px);width:min(96vw,560px);box-sizing:border-box}
 #fxbtn{display:none;position:fixed;z-index:9500;width:48px;height:48px;border-radius:12px;background:#fff8ecee;box-shadow:0 4px 14px #0004;border:2px solid #e8d6bb;align-items:center;justify-content:center;touch-action:none;user-select:none;-webkit-user-select:none;cursor:grab}
 #fxbtn svg{width:24px;height:24px;pointer-events:none}
 #fxbtn.on{display:flex}
