@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
-import { ActivityIndicator, AppState, BackHandler, Image, StyleSheet, Text, View } from 'react-native';
+import { ActivityIndicator, AppState, BackHandler, Image, StatusBar as RNStatusBar, StyleSheet, Text, View } from 'react-native';
 import { StatusBar, setStatusBarHidden } from 'expo-status-bar';
 import * as NavigationBar from 'expo-navigation-bar';
 import { WebView as RNWebView, WebViewMessageEvent } from 'react-native-webview';
@@ -20,6 +20,7 @@ type PageState = {
 };
 
 const PAPER = '#F6ECDC';
+const DARK = '#221c18';
 
 export default function App() {
   const web = useRef<RNWebView>(null);
@@ -27,6 +28,9 @@ export default function App() {
   const pendingBook = useRef<string | null>(null);
   const [uri, setUri] = useState<string | null>(null);
   const [progress, setProgress] = useState(0);
+  // 평소 화면은 상태 바 아래부터, 전체화면일 때만 상태 바를 숨기고 꽉 채움
+  const [full, setFull] = useState(false);
+  const [dark, setDark] = useState(false);
   const [state, setState] = useState<PageState>({ user: null, own: [], picks: 0, sub: false });
   const stateRef = useRef(state);
   stateRef.current = state;
@@ -156,7 +160,9 @@ export default function App() {
     } else if (m.t === 'buy') await buy(m.kind, m.book);
     else if (m.t === 'getdefs') await sendDefaults(m.story);
     else if (m.t === 'savedef') await saveDefault(m);
+    else if (m.t === 'theme') setDark(!!m.dark);
     else if (m.t === 'fullscreen') {
+      setFull(!!m.on);
       setStatusBarHidden(!!m.on, 'fade');
       NavigationBar.setVisibilityAsync(m.on ? 'hidden' : 'visible').catch(() => {});
     }
@@ -207,8 +213,8 @@ export default function App() {
   }
 
   return (
-    <View style={styles.root}>
-      <StatusBar style="dark" />
+    <View style={[styles.root, { paddingTop: full ? 0 : RNStatusBar.currentHeight ?? 0, backgroundColor: dark ? DARK : PAPER }]}>
+      <StatusBar style={dark ? 'light' : 'dark'} />
       <WebView
         ref={web}
         source={{ uri }}
@@ -222,7 +228,7 @@ export default function App() {
         setSupportMultipleWindows={false}
         overScrollMode="never"
         textZoom={100}
-        style={styles.root}
+        style={[styles.root, { backgroundColor: dark ? DARK : PAPER }]}
         onMessage={onMessage}
         onNavigationStateChange={(n: { canGoBack: boolean }) => (canBack.current = n.canGoBack)}
         onLoadEnd={() => push(stateRef.current)}

@@ -5,6 +5,7 @@
 // 처음 화면에서 고른 설정: 소리 끄기(ml_mute), 다크 모드(ml_dark)
 (()=>{let M=false,D=false;try{M=localStorage.getItem('ml_mute')==='1';D=localStorage.getItem('ml_dark')==='1'}catch(e){}
 window.__mlMute=M;if(D)document.documentElement.classList.add('dark');
+try{const t=()=>{window.ReactNativeWebView&&ReactNativeWebView.postMessage(JSON.stringify({t:'theme',dark:D}))};t();setTimeout(t,300)}catch(e){}
 if(M){const p=HTMLMediaElement.prototype.play;HTMLMediaElement.prototype.play=function(){this.muted=true;return p.apply(this,arguments)};
  const AC=window.AudioContext||window.webkitAudioContext;
  if(AC){const W=class extends AC{constructor(...a){super(...a);try{AC.prototype.suspend.call(this)}catch(e){}}resume(){return Promise.resolve()}};window.AudioContext=W;window.webkitAudioContext=W}}
