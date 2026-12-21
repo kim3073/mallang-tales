@@ -680,29 +680,20 @@ post({t:'getdefs',story:id});
 #fxbtn.act{background:#e0895c;border-color:#e0895c}#fxbtn.act svg{color:#fff}
 </style>
 <script id="fxbtnjs">
-// 전체화면: 화면을 눌러도 바가 안 나오고, 네모 버튼을 눌러야 위·아래 바와 서랍이 나옴. 버튼은 끌어서 옮길 수 있음
+// 전체화면 꾸미기: 빈 바탕을 짧게 톡 누르면 위·아래 바와 서랍이 나오고, 다시 빈 바탕을 누르면 사라짐 (파츠를 누르거나 끌 때는 그대로)
 (()=>{const A=document.getElementById('app'),ST=document.getElementById('stage');if(!A)return;
-const b=document.createElement('div');b.id='fxbtn';b.setAttribute('role','button');b.setAttribute('aria-label','메뉴');
-b.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" style="color:#5a3a1a"><line x1="5" y1="7" x2="19" y2="7"/><line x1="5" y1="12" x2="19" y2="12"/><line x1="5" y1="17" x2="19" y2="17"/></svg>';
-document.body.appendChild(b);
-const K='ml_fxbtn_pos';let pos=null;try{pos=JSON.parse(localStorage.getItem(K)||'null')}catch(e){}
-const place=()=>{const W=innerWidth,H=innerHeight,s=48,m=8;let x=pos?pos.x*W:W-s-14,y=pos?pos.y*H:H/2-s/2;
- x=Math.max(m,Math.min(W-s-m,x));y=Math.max(m,Math.min(H-s-m,y));b.style.left=x+'px';b.style.top=y+'px'};
 const setc=(el,c,v)=>{if(el.classList.contains(c)!==v)el.classList.toggle(c,v)};
 const sync=()=>{const fs=A.classList.contains('fsr');const ed=fs&&!A.classList.contains('rmode')&&!(ST&&ST.classList.contains('play'));
- setc(A,'fxedit',ed);setc(b,'on',ed);
- if(!ed){setc(A,'fxb',false);setc(b,'act',false)}place()};
-new MutationObserver(sync).observe(A,{attributes:true,attributeFilter:['class']});if(ST)new MutationObserver(sync).observe(ST,{attributes:true,attributeFilter:['class']});
-addEventListener('resize',place);sync();
-let sx=0,sy=0,ox=0,oy=0,drag=false,id=null;
-b.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();id=e.pointerId;b.setPointerCapture(id);sx=e.clientX;sy=e.clientY;ox=parseFloat(b.style.left)||0;oy=parseFloat(b.style.top)||0;drag=false});
-b.addEventListener('pointermove',e=>{if(id!==e.pointerId)return;const dx=e.clientX-sx,dy=e.clientY-sy;if(!drag&&Math.hypot(dx,dy)>6){drag=true;b.style.cursor='grabbing'}
- if(drag){const W=innerWidth,H=innerHeight;const x=Math.max(8,Math.min(W-56,ox+dx)),y=Math.max(8,Math.min(H-56,oy+dy));b.style.left=x+'px';b.style.top=y+'px'}});
-const end=e=>{if(id!==e.pointerId)return;id=null;b.style.cursor='';
- if(drag){pos={x:parseFloat(b.style.left)/innerWidth,y:parseFloat(b.style.top)/innerHeight};try{localStorage.setItem(K,JSON.stringify(pos))}catch(_){}}
- else{const v=A.classList.toggle('fxb');b.classList.toggle('act',v)}};
-b.addEventListener('pointerup',end);b.addEventListener('pointercancel',e=>{if(id===e.pointerId){id=null;drag=false}});
-b.addEventListener('click',e=>e.stopPropagation());
+ setc(A,'fxedit',ed);if(!ed)setc(A,'fxb',false)};
+new MutationObserver(sync).observe(A,{attributes:true,attributeFilter:['class']});if(ST)new MutationObserver(sync).observe(ST,{attributes:true,attributeFilter:['class']});sync();
+const SKIP='.part,.top,.nav,.dw,#dwt,#msel,.modal,button,a,input,.ov';
+let t=null;
+document.addEventListener('pointerdown',e=>{if(!A.classList.contains('fxedit')||!e.isPrimary){t=null;return}
+ t=e.target.closest&&e.target.closest(SKIP)?null:{x:e.clientX,y:e.clientY,at:Date.now()}},true);
+document.addEventListener('pointerup',e=>{const s=t;t=null;if(!s||!A.classList.contains('fxedit'))return;
+ if(Math.hypot(e.clientX-s.x,e.clientY-s.y)>10||Date.now()-s.at>500)return;
+ A.classList.toggle('fxb')},true);
+document.addEventListener('pointercancel',()=>{t=null},true);
 })();
 </script>
 </body>
