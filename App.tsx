@@ -2,6 +2,7 @@ import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { ActivityIndicator, AppState, BackHandler, Image, StatusBar as RNStatusBar, StyleSheet, Text, View } from 'react-native';
 import { StatusBar, setStatusBarHidden } from 'expo-status-bar';
 import * as NavigationBar from 'expo-navigation-bar';
+import * as WebBrowser from 'expo-web-browser';
 import { WebView as RNWebView, WebViewMessageEvent } from 'react-native-webview';
 
 // react-native-webview's class types predate React 19.3's JSX types; use it through a typed alias
@@ -21,6 +22,7 @@ type PageState = {
 
 const PAPER = '#F6ECDC';
 const DARK = '#221c18';
+const DELETE_URL = 'https://kim3073.github.io/mallang-tales/delete-account.html';
 
 export default function App() {
   const web = useRef<RNWebView>(null);
@@ -161,6 +163,7 @@ export default function App() {
     else if (m.t === 'getdefs') await sendDefaults(m.story);
     else if (m.t === 'savedef') await saveDefault(m);
     else if (m.t === 'theme') setDark(!!m.dark);
+    else if (m.t === 'open' && m.url === DELETE_URL) WebBrowser.openBrowserAsync(m.url).catch(() => {});
     else if (m.t === 'fullscreen') {
       setFull(!!m.on);
       setStatusBarHidden(!!m.on, 'fade');
