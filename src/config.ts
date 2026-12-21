@@ -9,7 +9,7 @@ export const PRODUCTS = {
   sub: 'sub_monthly', // 한 달 구독 ₩5,900 — auto-renewing subscription
 } as const;
 
-export const FREE_BOOKS = ['deco', 'gdeco', 'pdeco'];
+export const FREE_BOOKS = ['deco', 'bdeco', 'gdeco'];
 export const STATE_KEY = 'storybook_app_v2';
 
 // 이 구글 계정으로 로그인하면 꾸미기 화면에 '기본 위치로 저장' 버튼이 보임 (서버 규칙도 이 이메일만 저장 허용)
