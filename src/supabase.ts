@@ -11,9 +11,10 @@ export const supabase = createClient(SUPABASE_URL, SUPABASE_KEY, {
 
 WebBrowser.maybeCompleteAuthSession();
 
-/** Google / Kakao sign-in through Supabase in the system browser. Returns true when signed in. */
-export async function signIn(provider: 'google' | 'kakao'): Promise<boolean> {
+/** Google / Kakao / Naver sign-in in the system browser. Returns true when signed in. */
+export async function signIn(provider: 'google' | 'kakao' | 'naver'): Promise<boolean> {
   const redirectTo = Linking.createURL('auth');
+  if (provider === 'naver') return signInNaver(redirectTo);
   const { data, error } = await supabase.auth.signInWithOAuth({
     provider,
     options: { redirectTo, skipBrowserRedirect: true },
@@ -25,6 +26,18 @@ export async function signIn(provider: 'google' | 'kakao'): Promise<boolean> {
   if (!code) return false;
   const { error: e2 } = await supabase.auth.exchangeCodeForSession(code);
   return !e2;
+}
+
+/** Supabase has no built-in Naver provider: the naver-auth function does the Naver login and
+ *  hands back a one-time token, which we trade for a normal Supabase session. */
+async function signInNaver(redirectTo: string): Promise<boolean> {
+  const start = `${SUPABASE_URL}/functions/v1/naver-auth?redirect=${encodeURIComponent(redirectTo)}`;
+  const res = await WebBrowser.openAuthSessionAsync(start, redirectTo);
+  if (res.type !== 'success') return false;
+  const tokenHash = new URL(res.url).searchParams.get('naver');
+  if (!tokenHash) return false;
+  const { error } = await supabase.auth.verifyOtp({ token_hash: tokenHash, type: 'magiclink' });
+  return !error;
 }
 
 export type Entitlements = { own: string[]; picks: number; sub: boolean; subUntil: string | null };

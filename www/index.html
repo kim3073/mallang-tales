@@ -73,6 +73,7 @@ button{font:inherit;color:var(--ink);cursor:pointer}
 .lgi{width:22px;height:22px;flex:none}
 .buy .gg{background:#fff;border-color:var(--line);box-shadow:0 3px 0 var(--line)}
 .buy .kk{background:#FEE500;border-color:#E5CE00;box-shadow:0 3px 0 #E5CE00;color:#191919}
+.nv{background:#03C75A;border-color:#02A84C;box-shadow:0 3px 0 #02A84C;color:#fff}
 #sx,.mx{min-height:44px;padding:0 22px;background:none;border:0;color:var(--ink2);font-size:15px;text-decoration:underline;text-underline-offset:4px}
 </style>
 <style id="mlhome">
@@ -106,6 +107,7 @@ html.dark .modal{background:#000a}
   <div class="buy">
     <button class="lg gg" data-login="google"><svg viewBox="0 0 24 24" class="lgi"><path fill="#4285F4" d="M21.6 12.2c0-.7-.1-1.4-.2-2H12v3.8h5.4a4.6 4.6 0 0 1-2 3v2.5h3.2c1.9-1.7 3-4.3 3-7.3z"/><path fill="#34A853" d="M12 22c2.7 0 5-.9 6.6-2.4l-3.2-2.5c-.9.6-2 1-3.4 1-2.6 0-4.8-1.8-5.6-4.1H3.1v2.6A10 10 0 0 0 12 22z"/><path fill="#FBBC05" d="M6.4 14c-.2-.6-.3-1.3-.3-2s.1-1.4.3-2V7.4H3.1a10 10 0 0 0 0 9.2z"/><path fill="#EA4335" d="M12 6c1.5 0 2.8.5 3.8 1.5l2.8-2.8A10 10 0 0 0 3.1 7.4L6.4 10C7.2 7.7 9.4 6 12 6z"/></svg><span id="li_g">Google로 계속하기</span></button>
     <button class="lg kk" data-login="kakao"><svg viewBox="0 0 24 24" class="lgi"><path fill="#000" d="M12 4C6.9 4 3 7.1 3 11c0 2.5 1.7 4.7 4.2 6l-.9 3.3c-.1.3.3.5.5.3l3.9-2.6c.4 0 .9.1 1.3.1 5.1 0 9-3.1 9-7S17.1 4 12 4z"/></svg><span id="li_k">카카오로 계속하기</span></button>
+    <button class="lg nv" data-login="naver"><svg viewBox="0 0 24 24" class="lgi"><path fill="#fff" d="M14.3 12.6 9.5 5.5H5.5v13h4.2v-7.1l4.8 7.1h4v-13h-4.2z"/></svg><span id="li_n">네이버로 계속하기</span></button>
   </div>
   <button class="mx" id="li_x">닫기</button>
 </div></div>
@@ -133,10 +135,10 @@ const BOOKS=[
  {id:'deco',t:'해님달님',e:'The Sun and the Moon'},{id:'bdeco',t:'방귀쟁이 며느리',e:'The Farting Bride'},{id:'gdeco',t:'호랑이와 곶감',e:'The Tiger and the Dried Persimmon'},
  {id:'sdeco',t:'잠자는 숲속의 공주',e:'Sleeping Beauty'},{id:'pdeco',t:'아기 돼지 삼 형제',e:'The Three Little Pigs'}];
 const LK='storybook_lang';let LANG='ko';try{LANG=localStorage.getItem(LK)==='en'?'en':'ko'}catch(e){}
-const TX={ko:{h:'말랑동화',b:'EN',pick:'이 책 열기',one:'이 동화 1편',set:'10권 고르기',sub:'한 달 구독',left:'권 남음',x:'닫기',lt:'로그인',lg:'Google로 계속하기',lk:'카카오로 계속하기',gt:'보호자 확인',gok:'확인',del:'계정 삭제',delq:'계정 삭제 요청 페이지를 열까요?',subn:'한 달 구독은 매달 자동으로 갱신돼요. Play 스토어 › 결제 및 정기 결제에서 언제든 해지할 수 있어요.'},
- en:{h:'Mallang Tales',b:'한국어',pick:'Open this book',one:'This story',set:'Pick 10 books',sub:'1-month pass',left:' left',x:'Close',lt:'Sign in',lg:'Continue with Google',lk:'Continue with Kakao',gt:'For grown-ups',gok:'OK',del:'Delete account',delq:'Open the account deletion request page?',subn:'The 1-month pass renews automatically every month. You can cancel anytime in Play Store › Payments & subscriptions.'}};
+const TX={ko:{h:'말랑동화',b:'EN',pick:'이 책 열기',one:'이 동화 1편',set:'10권 고르기',sub:'한 달 구독',left:'권 남음',x:'닫기',lt:'로그인',lg:'Google로 계속하기',lk:'카카오로 계속하기',ln:'네이버로 계속하기',gt:'보호자 확인',gok:'확인',del:'계정 삭제',delq:'계정 삭제 요청 페이지를 열까요?',subn:'한 달 구독은 매달 자동으로 갱신돼요. Play 스토어 › 결제 및 정기 결제에서 언제든 해지할 수 있어요.'},
+ en:{h:'Mallang Tales',b:'한국어',pick:'Open this book',one:'This story',set:'Pick 10 books',sub:'1-month pass',left:' left',x:'Close',lt:'Sign in',lg:'Continue with Google',lk:'Continue with Kakao',ln:'Continue with Naver',gt:'For grown-ups',gok:'OK',del:'Delete account',delq:'Open the account deletion request page?',subn:'The 1-month pass renews automatically every month. You can cancel anytime in Play Store › Payments & subscriptions.'}};
 function lang(){const T=TX[LANG];document.documentElement.lang=LANG;$('ht').textContent=T.h;$('lang').textContent=T.b;
- ['pick','one','set','sub'].forEach(k=>$('l_'+k).textContent=T[k]);$('sx').textContent=T.x;$('li_x').textContent=T.x;$('li_t').textContent=T.lt;$('li_g').textContent=T.lg;$('li_k').textContent=T.lk;$('g_t').textContent=T.gt;$('g_ok').textContent=T.gok;$('g_x').textContent=T.x;$('delacc').textContent=T.del;$('subn').textContent=T.subn}
+ ['pick','one','set','sub'].forEach(k=>$('l_'+k).textContent=T[k]);$('sx').textContent=T.x;$('li_x').textContent=T.x;$('li_t').textContent=T.lt;$('li_g').textContent=T.lg;$('li_k').textContent=T.lk;$('li_n').textContent=T.ln;$('g_t').textContent=T.gt;$('g_ok').textContent=T.gok;$('g_x').textContent=T.x;$('delacc').textContent=T.del;$('subn').textContent=T.subn}
 const FREE=['deco','bdeco','gdeco','sdeco','pdeco'],K='storybook_app_v2',$=id=>document.getElementById(id);
 let S={opened:[],own:[],all:false,picks:0,sub:false,user:null};try{Object.assign(S,JSON.parse(localStorage.getItem(K)||'{}'))}catch(e){}
 const store=()=>{try{localStorage.setItem(K,JSON.stringify(S))}catch(e){}};
@@ -273,6 +275,7 @@ draw();
 </script>
 <style id="mlset">
 .hb #snd,.hb #drk,.hb #lang{display:none}
+#gate,#login{z-index:210!important}
 .set{position:fixed;inset:0;z-index:150;display:none;flex-direction:column;background:var(--paper)}
 .set.on{display:flex}
 .set .sh{display:flex;align-items:center;gap:10px;padding:14px 16px 6px}
@@ -300,8 +303,8 @@ button.row:active{background:#0000000d}
 // 처음 화면 오른쪽 위 톱니바퀴 → 설정 (계정, 구매·구독, 소리·다크 모드·언어, 정보, 계정 삭제)
 (()=>{const $=id=>document.getElementById(id);
 const PRIV='https://kim3073.github.io/mallang-tales/privacy.html',MAIL='kimsehyun3073@gmail.com';
-const X={ko:{t:'설정',acc:'내 계정',login:'로그인',loginS:'Google 또는 카카오',logout:'로그아웃',buy:'구매·구독',sub:'한 달 구독',subOn:'사용 중',subOff:'없음',next:'다음 결제일',own:'산 책',none:'없음',picks:'남은 고르기',manage:'구독 관리',manageS:'Play 스토어에서 해지·변경',restore:'구매 복원',restoreS:'다른 폰에서 산 것도 불러와요',app:'앱 설정',snd:'소리',drk:'다크 모드',lang:'언어',info:'정보',priv:'개인정보처리방침',mail:'문의하기',del:'계정 삭제',back:'뒤로',google:'Google',kakao:'카카오',done:'불러왔어요'},
- en:{t:'Settings',acc:'Account',login:'Sign in',loginS:'Google or Kakao',logout:'Sign out',buy:'Purchases',sub:'1-month pass',subOn:'Active',subOff:'None',next:'Renews',own:'Books bought',none:'None',picks:'Picks left',manage:'Manage subscription',manageS:'Cancel or change in Play Store',restore:'Restore purchases',restoreS:'Bring back what you bought on another phone',app:'App',snd:'Sound',drk:'Dark mode',lang:'Language',info:'About',priv:'Privacy policy',mail:'Contact us',del:'Delete account',back:'Back',google:'Google',kakao:'Kakao',done:'Restored'}};
+const X={ko:{t:'설정',acc:'내 계정',login:'로그인',loginS:'Google · 카카오 · 네이버',logout:'로그아웃',buy:'구매·구독',sub:'한 달 구독',subOn:'사용 중',subOff:'없음',next:'다음 결제일',own:'산 책',none:'없음',picks:'남은 고르기',manage:'구독 관리',manageS:'Play 스토어에서 해지·변경',restore:'구매 복원',restoreS:'다른 폰에서 산 것도 불러와요',app:'앱 설정',snd:'소리',drk:'다크 모드',lang:'언어',info:'정보',priv:'개인정보처리방침',mail:'문의하기',del:'계정 삭제',back:'뒤로',google:'Google',kakao:'카카오',naver:'네이버',done:'불러왔어요'},
+ en:{t:'Settings',acc:'Account',login:'Sign in',loginS:'Google, Kakao or Naver',logout:'Sign out',buy:'Purchases',sub:'1-month pass',subOn:'Active',subOff:'None',next:'Renews',own:'Books bought',none:'None',picks:'Picks left',manage:'Manage subscription',manageS:'Cancel or change in Play Store',restore:'Restore purchases',restoreS:'Bring back what you bought on another phone',app:'App',snd:'Sound',drk:'Dark mode',lang:'Language',info:'About',priv:'Privacy policy',mail:'Contact us',del:'Delete account',back:'Back',google:'Google',kakao:'Kakao',naver:'Naver',done:'Restored'}};
 const L=()=>X[LANG==='en'?'en':'ko'];
 const g=k=>{try{return localStorage.getItem(k)==='1'}catch(e){return false}};
 const gear=document.createElement('button');gear.className='ib';gear.id='gear';gear.setAttribute('aria-label','설정');
@@ -313,7 +316,7 @@ const out=(url)=>{if(RN)post({t:'open',url});else{const a=document.createElement
 const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 function draw(){const T=L(),u=S.user,own=(S.own||[]).map(id=>{const b=BOOKS.find(x=>x.id===id);return b?(LANG==='en'?b.e:b.t):id});
  const until=S.subUntil?new Date(S.subUntil).toLocaleDateString(LANG==='en'?'en-US':'ko-KR'):'';
- const who=u?(u==='kakao'?T.kakao:u==='google'?T.google:'')+(S.email?' · '+esc(S.email):''):'';
+ const who=u?(u==='kakao'?T.kakao:u==='google'?T.google:u==='naver'?T.naver:'')+(S.email?' · '+esc(S.email):''):'';
  P.innerHTML='<div class="sh"><button class="ib" id="s_back" aria-label="'+T.back+'"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><h2>'+T.t+'</h2></div><div class="sb">'+
  '<h3>'+T.acc+'</h3><div class="grp">'+(u?'<div class="row"><span class="k">'+who+'</span></div><button class="row" id="s_out"><span class="k">'+T.logout+'</span></button>'
    :'<button class="row" id="s_in"><span class="k">'+T.login+'<small>'+T.loginS+'</small></span><span class="ch"></span></button>')+'</div>'+
