@@ -607,8 +607,8 @@ let cv=null;
 window.FXL=()=>{
  if(!on()){st.style.overflow='';st.style.transform='';window.__fxK=1;if(tx)tx.style.transform='';if(cv)cv.style.display='none';bg.style.visibility='';if(tx){tx.style.top='';tx.style.width=''}return}
  const g=geo();st.style.overflow=g.tall?'':'hidden';
- // 폴드·태블릿: 그림과 파츠를 가로로 최대 10%까지 같이 늘림 (글자는 그대로)
- const k=g.tall?1:Math.max(1,Math.min(1.1,g.W/g.S));window.__fxK=k;st.style.transform=k>1?'scaleX('+k+')':'';
+ // 폴드·태블릿: 그림과 파츠를 가로로 화면을 꽉 채우게 같이 늘림 (최대 35%, 그 이상 넓은 화면은 남는 곳 검은색) (글자는 그대로)
+ const k=g.tall?1:Math.max(1,Math.min(1.35,g.W/g.S));window.__fxK=k;st.style.transform=k>1?'scaleX('+k+')':'';
  if(tx){const ty=g.T+0.07*g.sh,ny=g.H/2+(ty-g.H/2)*g.KY;tx.style.top=(ny-g.T)+'px';tx.style.width=Math.min(0.86*g.S,0.86*g.W)+'px';tx.style.transform=k>1?'scaleX('+(1/k)+')':''}
  if(!bg.complete||!bg.naturalWidth)return;
  if(!cv){cv=document.createElement('canvas');cv.id='fxbg';cv.style.cssText='position:fixed;left:0;top:0;z-index:0;pointer-events:none';document.body.appendChild(cv)}
