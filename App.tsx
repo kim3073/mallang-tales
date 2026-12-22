@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
-import { ActivityIndicator, AppState, BackHandler, Image, StatusBar as RNStatusBar, StyleSheet, Text, View } from 'react-native';
+import { ActivityIndicator, AppState, BackHandler, Image, Linking, StatusBar as RNStatusBar, StyleSheet, Text, View } from 'react-native';
 import { StatusBar, setStatusBarHidden } from 'expo-status-bar';
 import * as NavigationBar from 'expo-navigation-bar';
 import * as WebBrowser from 'expo-web-browser';
@@ -14,6 +14,8 @@ import { ADMIN_EMAIL, PRODUCTS, STATE_KEY } from './src/config';
 
 type PageState = {
   user: string | null;
+  email?: string | null;
+  subUntil?: string | null;
   own: string[];
   picks: number;
   sub: boolean;
@@ -23,6 +25,8 @@ type PageState = {
 const PAPER = '#F6ECDC';
 const DARK = '#221c18';
 const DELETE_URL = 'https://kim3073.github.io/mallang-tales/delete-account.html';
+const OPEN_OK = [DELETE_URL, 'https://kim3073.github.io/mallang-tales/privacy.html'];
+const CONTACT = 'kimsehyun3073@gmail.com';
 
 export default function App() {
   const web = useRef<RNWebView>(null);
@@ -40,7 +44,7 @@ export default function App() {
   // ---- push state into the page (shelf reads it, story pages read the saved copy) ----
   const push = useCallback((st: PageState, ev?: string) => {
     const js = `(function(){try{var K=${JSON.stringify(STATE_KEY)};var S=JSON.parse(localStorage.getItem(K)||'{}');
-      var n=${JSON.stringify(st)};S.user=n.user;S.own=n.own;S.picks=n.picks;S.sub=n.sub;localStorage.setItem(K,JSON.stringify(S));
+      var n=${JSON.stringify(st)};S.user=n.user;S.email=n.email||null;S.subUntil=n.subUntil||null;S.own=n.own;S.picks=n.picks;S.sub=n.sub;localStorage.setItem(K,JSON.stringify(S));
       if(window.__mtState)window.__mtState(n,${JSON.stringify(ev || '')});}catch(e){}})();true;`;
     web.current?.injectJavaScript(js);
   }, []);
@@ -50,7 +54,8 @@ export default function App() {
       const { data } = await supabase.auth.getSession();
       const ent = await loadEntitlements();
       const user = (data.session?.user?.app_metadata?.provider as string) || (data.session ? 'user' : null);
-      const next = { ...stateRef.current, user, ...ent };
+      const email = data.session?.user?.email || null;
+      const next = { ...stateRef.current, user, email, ...ent };
       setState(next);
       push(next, ev);
     },
@@ -163,7 +168,13 @@ export default function App() {
     else if (m.t === 'getdefs') await sendDefaults(m.story);
     else if (m.t === 'savedef') await saveDefault(m);
     else if (m.t === 'theme') setDark(!!m.dark);
-    else if (m.t === 'open' && m.url === DELETE_URL) WebBrowser.openBrowserAsync(m.url).catch(() => {});
+    else if (m.t === 'open' && OPEN_OK.includes(m.url)) WebBrowser.openBrowserAsync(m.url).catch(() => {});
+    else if (m.t === 'mail') Linking.openURL('mailto:' + CONTACT).catch(() => {});
+    else if (m.t === 'manageSub') Linking.openURL(`https://play.google.com/store/account/subscriptions?sku=${PRODUCTS.sub}&package=com.mallangtales.app`).catch(() => {});
+    else if (m.t === 'logout') {
+      await supabase.auth.signOut();
+      await refresh('logout');
+    } else if (m.t === 'restore') await refresh('restored');
     else if (m.t === 'fullscreen') {
       setFull(!!m.on);
       setStatusBarHidden(!!m.on, 'fade');

@@ -27,11 +27,11 @@ export async function signIn(provider: 'google' | 'kakao'): Promise<boolean> {
   return !e2;
 }
 
-export type Entitlements = { own: string[]; picks: number; sub: boolean };
+export type Entitlements = { own: string[]; picks: number; sub: boolean; subUntil: string | null };
 
 export async function loadEntitlements(): Promise<Entitlements> {
   const { data: s } = await supabase.auth.getSession();
-  if (!s.session) return { own: [], picks: 0, sub: false };
+  if (!s.session) return { own: [], picks: 0, sub: false, subUntil: null };
   const [u, p, sb] = await Promise.all([
     supabase.from('unlocks').select('book_id'),
     supabase.rpc('picks_left'),
@@ -41,6 +41,7 @@ export async function loadEntitlements(): Promise<Entitlements> {
     own: (u.data || []).map((r: { book_id: string }) => r.book_id),
     picks: typeof p.data === 'number' ? p.data : 0,
     sub: !!sb.data && new Date(sb.data.expires_at).getTime() > Date.now(),
+    subUntil: sb.data ? sb.data.expires_at : null,
   };
 }
 

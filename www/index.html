@@ -163,7 +163,7 @@ $('g_in').addEventListener('keydown',e=>{if(e.key==='Enter')$('g_ok').click()});
 const DEL='https://kim3073.github.io/mallang-tales/delete-account.html';
 $('delacc').onclick=()=>{if(RN)post({t:'open',url:DEL});else{const a=document.createElement('a');a.href=DEL;a.target='_blank';a.rel='noopener';a.click()}};
 $('li_x').onclick=()=>$('login').classList.remove('on');
-document.querySelectorAll('[data-login]').forEach(x=>x.onclick=()=>{if(RN){post({t:'login',provider:x.dataset.login});return}S.user=x.dataset.login;store();$('login').classList.remove('on');showShop()});
+document.querySelectorAll('[data-login]').forEach(x=>x.onclick=()=>{if(RN){post({t:'login',provider:x.dataset.login});return}S.user=x.dataset.login;store();$('login').classList.remove('on');if(cur)showShop();else if(window.__mtState)window.__mtState({},'login')});
 $('lang').onclick=()=>{LANG=LANG==='en'?'ko':'en';try{localStorage.setItem(LK,LANG)}catch(e){}lang();render()};
 window.__mtState=(st,ev)=>{Object.assign(S,st||{});store();render();
  if(st&&st.prices)Object.entries(st.prices).forEach(([k,v])=>{const e=$('p_'+k);if(e&&v)e.textContent=v});
@@ -269,6 +269,77 @@ const _open=open;
 document.getElementById('list').addEventListener('click',e=>{const d=e.target.closest('.bn');if(!d||d.classList.contains('lock'))return;e.stopPropagation();const i=[...d.parentNode.children].indexOf(d),b=BOOKS[i];if(!b)return;
  d.classList.add('go');setTimeout(()=>_open(b),200)},true);
 draw();
+})();
+</script>
+<style id="mlset">
+.hb #snd,.hb #drk,.hb #lang{display:none}
+.set{position:fixed;inset:0;z-index:150;display:none;flex-direction:column;background:var(--paper)}
+.set.on{display:flex}
+.set .sh{display:flex;align-items:center;gap:10px;padding:14px 16px 6px}
+.set .sh h2{flex:1;margin:0;font-family:Jua,sans-serif;font-weight:normal;font-size:24px;color:var(--ink)}
+.set .sb{flex:1;overflow:auto;padding:6px 16px 28px}
+.set h3{margin:18px 4px 8px;font-size:13.5px;font-weight:normal;color:var(--ink2)}
+.grp{background:var(--card);border:2.5px solid var(--line);border-radius:20px;overflow:hidden}
+.row{display:flex;align-items:center;gap:10px;min-height:56px;padding:10px 16px;border-top:1.5px solid var(--line);font-size:16px;color:var(--ink);text-align:left;width:100%;background:none;border-left:0;border-right:0;border-bottom:0;font-family:inherit}
+.row:first-child{border-top:0}
+button.row{cursor:pointer}
+button.row:active{background:#0000000d}
+.row .k{flex:1;min-width:0}
+.row .k small{display:block;font-size:13px;color:var(--ink2);margin-top:2px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.row .v{color:var(--ink2);font-size:14.5px;text-align:right}
+.row .ch{width:9px;height:9px;border-right:2.2px solid var(--ink2);border-top:2.2px solid var(--ink2);transform:rotate(45deg);flex:none}
+.tg{position:relative;width:52px;height:30px;border-radius:999px;background:#d9cbb6;flex:none;transition:background .2s}
+.tg::after{content:"";position:absolute;top:3px;left:3px;width:24px;height:24px;border-radius:50%;background:#fff;box-shadow:0 1px 3px #0003;transition:transform .2s}
+.tg.on{background:#E0895C}.tg.on::after{transform:translateX(22px)}
+.seg{display:flex;border:2px solid var(--line);border-radius:12px;overflow:hidden;flex:none}
+.seg span{padding:7px 12px;font-size:14px;color:var(--ink2)}
+.seg span.on{background:var(--apricot);color:#4A3326}
+.row.red .k{color:#C2554B}
+</style>
+<script id="mlsetjs">
+// 처음 화면 오른쪽 위 톱니바퀴 → 설정 (계정, 구매·구독, 소리·다크 모드·언어, 정보, 계정 삭제)
+(()=>{const $=id=>document.getElementById(id);
+const PRIV='https://kim3073.github.io/mallang-tales/privacy.html',MAIL='kimsehyun3073@gmail.com';
+const X={ko:{t:'설정',acc:'내 계정',login:'로그인',loginS:'Google 또는 카카오',logout:'로그아웃',buy:'구매·구독',sub:'한 달 구독',subOn:'사용 중',subOff:'없음',next:'다음 결제일',own:'산 책',none:'없음',picks:'남은 고르기',manage:'구독 관리',manageS:'Play 스토어에서 해지·변경',restore:'구매 복원',restoreS:'다른 폰에서 산 것도 불러와요',app:'앱 설정',snd:'소리',drk:'다크 모드',lang:'언어',info:'정보',priv:'개인정보처리방침',mail:'문의하기',del:'계정 삭제',back:'뒤로',google:'Google',kakao:'카카오',done:'불러왔어요'},
+ en:{t:'Settings',acc:'Account',login:'Sign in',loginS:'Google or Kakao',logout:'Sign out',buy:'Purchases',sub:'1-month pass',subOn:'Active',subOff:'None',next:'Renews',own:'Books bought',none:'None',picks:'Picks left',manage:'Manage subscription',manageS:'Cancel or change in Play Store',restore:'Restore purchases',restoreS:'Bring back what you bought on another phone',app:'App',snd:'Sound',drk:'Dark mode',lang:'Language',info:'About',priv:'Privacy policy',mail:'Contact us',del:'Delete account',back:'Back',google:'Google',kakao:'Kakao',done:'Restored'}};
+const L=()=>X[LANG==='en'?'en':'ko'];
+const g=k=>{try{return localStorage.getItem(k)==='1'}catch(e){return false}};
+const gear=document.createElement('button');gear.className='ib';gear.id='gear';gear.setAttribute('aria-label','설정');
+gear.innerHTML='<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3.2"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>';
+document.querySelector('.hb').appendChild(gear);
+const P=document.createElement('div');P.className='set';P.id='set';document.body.appendChild(P);
+const toast=m=>{const t=document.createElement('div');t.textContent=m;t.style.cssText='position:fixed;left:50%;bottom:40px;translate:-50% 0;z-index:300;background:#4A3326;color:#fff;padding:10px 18px;border-radius:999px;font-size:15px';document.body.appendChild(t);setTimeout(()=>t.remove(),1800)};
+const out=(url)=>{if(RN)post({t:'open',url});else{const a=document.createElement('a');a.href=url;a.target='_blank';a.rel='noopener';a.click()}};
+const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+function draw(){const T=L(),u=S.user,own=(S.own||[]).map(id=>{const b=BOOKS.find(x=>x.id===id);return b?(LANG==='en'?b.e:b.t):id});
+ const until=S.subUntil?new Date(S.subUntil).toLocaleDateString(LANG==='en'?'en-US':'ko-KR'):'';
+ const who=u?(u==='kakao'?T.kakao:u==='google'?T.google:'')+(S.email?' · '+esc(S.email):''):'';
+ P.innerHTML='<div class="sh"><button class="ib" id="s_back" aria-label="'+T.back+'"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><h2>'+T.t+'</h2></div><div class="sb">'+
+ '<h3>'+T.acc+'</h3><div class="grp">'+(u?'<div class="row"><span class="k">'+who+'</span></div><button class="row" id="s_out"><span class="k">'+T.logout+'</span></button>'
+   :'<button class="row" id="s_in"><span class="k">'+T.login+'<small>'+T.loginS+'</small></span><span class="ch"></span></button>')+'</div>'+
+ '<h3>'+T.buy+'</h3><div class="grp"><div class="row"><span class="k">'+T.sub+(S.sub&&until?'<small>'+T.next+' '+until+'</small>':'')+'</span><span class="v">'+(S.sub?T.subOn:T.subOff)+'</span></div>'+
+   '<div class="row"><span class="k">'+T.own+'<small>'+(own.length?esc(own.join(', ')):T.none)+'</small></span></div>'+
+   (S.picks>0?'<div class="row"><span class="k">'+T.picks+'</span><span class="v">'+S.picks+'</span></div>':'')+
+   '<button class="row" id="s_man"><span class="k">'+T.manage+'<small>'+T.manageS+'</small></span><span class="ch"></span></button>'+
+   (u?'<button class="row" id="s_res"><span class="k">'+T.restore+'<small>'+T.restoreS+'</small></span><span class="ch"></span></button>':'')+'</div>'+
+ '<h3>'+T.app+'</h3><div class="grp"><button class="row" id="s_snd"><span class="k">'+T.snd+'</span><span class="tg'+(g('ml_mute')?'':' on')+'"></span></button>'+
+   '<button class="row" id="s_drk"><span class="k">'+T.drk+'</span><span class="tg'+(g('ml_dark')?' on':'')+'"></span></button>'+
+   '<button class="row" id="s_lang"><span class="k">'+T.lang+'</span><span class="seg"><span'+(LANG==='ko'?' class="on"':'')+'>한국어</span><span'+(LANG==='en'?' class="on"':'')+'>English</span></span></button></div>'+
+ '<h3>'+T.info+'</h3><div class="grp"><button class="row" id="s_priv"><span class="k">'+T.priv+'</span><span class="ch"></span></button><button class="row" id="s_mail"><span class="k">'+T.mail+'<small>'+MAIL+'</small></span><span class="ch"></span></button></div>'+
+ (u?'<h3>&nbsp;</h3><div class="grp"><button class="row red" id="s_del"><span class="k">'+T.del+'</span><span class="ch"></span></button></div>':'')+'</div>';
+ const on=(id,f)=>{const e=$(id);if(e)e.onclick=f};
+ on('s_back',()=>P.classList.remove('on'));
+ on('s_in',()=>gate(()=>{cur=null;$('login').classList.add('on')}));
+ on('s_out',()=>{if(RN)post({t:'logout'});else{S.user=null;S.email=null;store();draw()}});
+ on('s_man',()=>gate(()=>{if(RN)post({t:'manageSub'});else out('https://play.google.com/store/account/subscriptions')}));
+ on('s_res',()=>{if(RN)post({t:'restore'});else toast(T.done)});
+ on('s_snd',()=>{$('snd').click();draw()});on('s_drk',()=>{$('drk').click();draw()});on('s_lang',()=>{$('lang').click();draw()});
+ on('s_priv',()=>gate(()=>out(PRIV)));
+ on('s_mail',()=>gate(()=>{if(RN)post({t:'mail'});else location.href='mailto:'+MAIL}));
+ on('s_del',()=>gate(()=>out('https://kim3073.github.io/mallang-tales/delete-account.html')));}
+gear.onclick=()=>{draw();P.classList.add('on')};
+const _st=window.__mtState;window.__mtState=(st,ev)=>{_st(st,ev);if(P.classList.contains('on'))draw();if(ev==='restored')toast(L().done)};
+const d=$('delacc');if(d)d.style.display='none';
 })();
 </script>
 </body>
