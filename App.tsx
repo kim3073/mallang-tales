@@ -9,9 +9,7 @@ import { WebView as RNWebView, WebViewMessageEvent } from 'react-native-webview'
 const WebView = RNWebView as unknown as React.ComponentType<any>;
 import { ErrorCode, useIAP, type Purchase } from 'expo-iap';
 import { installWww } from './src/www';
-import appJson from './app.json';
 import { loadEntitlements, signIn, supabase, usePick, verifyPurchase } from './src/supabase';
-const APP_VERSION: string = (appJson as any).expo?.version || '1.0.0';
 import { ADMIN_EMAIL, PRODUCTS, STATE_KEY } from './src/config';
 
 type PageState = {
@@ -57,7 +55,7 @@ export default function App() {
       const ent = await loadEntitlements();
       const user = (data.session?.user?.app_metadata?.provider as string) || (data.session ? 'user' : null);
       const email = data.session?.user?.email || null;
-      const next = { ...stateRef.current, user, email, ver: APP_VERSION, ...ent };
+      const next = { ...stateRef.current, user, email, ...ent };
       setState(next);
       push(next, ev);
     },

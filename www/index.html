@@ -98,7 +98,7 @@ html.dark .modal{background:#000a}
 </head>
 <body>
 <div class="wrap">
-  <h1><span id="ht">말랑동화</span><span class="hb"><button class="ib" id="snd"></button><button id="lang">EN</button></span></h1>
+  <h1><span id="ht">말랑동화</span><span class="hb"><button class="ib" id="snd"></button><button class="ib" id="drk"></button><button id="lang">EN</button></span></h1>
   <div class="list" id="list"></div>
 </div>
 <div class="modal" id="login"><div class="card">
@@ -173,15 +173,17 @@ lang();render();if(RN)post({t:'ready'});
 const q=new URLSearchParams(location.search).get('locked');if(q){history.replaceState(null,'',location.pathname);const b=BOOKS.find(x=>x.id===q);if(b&&!ok(b.id))open(b)}
 </script>
 <script id="mlhomejs">
-// 처음 화면: 소리 켜기/끄기 (다크 모드는 뺐음 — 예전에 켜 둔 사람도 밝은 화면으로)
-(()=>{const S=document.getElementById('snd');if(!S)return;
+// 처음 화면: 소리 켜기/끄기, 다크 모드
+(()=>{const S=document.getElementById('snd'),D=document.getElementById('drk');if(!S||!D)return;
 const ON='<svg viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9z"/><path d="M16.5 8.5a5 5 0 0 1 0 7"/><path d="M19 6a8.5 8.5 0 0 1 0 12"/></svg>';
 const OFF='<svg viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9z"/><path d="M17 9l5 6M22 9l-5 6"/></svg>';
+const MOON='<svg viewBox="0 0 24 24"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/></svg>';
+const SUN='<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M5.3 5.3l1.6 1.6M17.1 17.1l1.6 1.6M5.3 18.7l1.6-1.6M17.1 6.9l1.6-1.6"/></svg>';
 const g=k=>{try{return localStorage.getItem(k)==='1'}catch(e){return false}},p=(k,v)=>{try{localStorage.setItem(k,v?'1':'0')}catch(e){}};
-p('ml_dark',false);document.documentElement.classList.remove('dark');
-const draw=()=>{const m=g('ml_mute');S.innerHTML=m?OFF:ON;S.setAttribute('aria-label',m?'소리 켜기':'소리 끄기')};
-try{window.ReactNativeWebView&&ReactNativeWebView.postMessage(JSON.stringify({t:'theme',dark:false}));window.ReactNativeWebView&&ReactNativeWebView.postMessage(JSON.stringify({t:'fullscreen',on:false}))}catch(e){}
-S.onclick=()=>{p('ml_mute',!g('ml_mute'));draw()};draw();
+const draw=()=>{const m=g('ml_mute'),d=g('ml_dark');S.innerHTML=m?OFF:ON;S.setAttribute('aria-label',m?'소리 켜기':'소리 끄기');
+ D.innerHTML=d?SUN:MOON;D.setAttribute('aria-label',d?'밝은 화면':'어두운 화면');document.documentElement.classList.toggle('dark',d)};
+const tell=()=>{try{window.ReactNativeWebView&&ReactNativeWebView.postMessage(JSON.stringify({t:'theme',dark:g('ml_dark')}));window.ReactNativeWebView&&ReactNativeWebView.postMessage(JSON.stringify({t:'fullscreen',on:false}))}catch(e){}};
+S.onclick=()=>{p('ml_mute',!g('ml_mute'));draw()};D.onclick=()=>{p('ml_dark',!g('ml_dark'));draw();tell()};draw();tell();
 })();
 </script>
 <style id="mlhx">
@@ -295,11 +297,11 @@ button.row:active{background:#0000000d}
 .row.red .k{color:#C2554B}
 </style>
 <script id="mlsetjs">
-// 처음 화면 오른쪽 위 톱니바퀴 → 설정 (계정, 구매·구독, 소리·언어, 정보·앱 버전, 계정 삭제)
+// 처음 화면 오른쪽 위 톱니바퀴 → 설정 (계정, 구매·구독, 소리·다크 모드·언어, 정보, 계정 삭제)
 (()=>{const $=id=>document.getElementById(id);
-const PRIV='https://kim3073.github.io/mallang-tales/privacy.html',TERMS='https://kim3073.github.io/mallang-tales/terms.html',MAIL='kimsehyun3073@gmail.com';
-const X={ko:{t:'설정',acc:'내 계정',login:'로그인',loginS:'Google 또는 카카오',logout:'로그아웃',buy:'구매·구독',sub:'한 달 구독',subOn:'사용 중',subOff:'없음',next:'다음 결제일',own:'산 책',none:'없음',picks:'남은 고르기',manage:'구독 관리',manageS:'Play 스토어에서 해지·변경',restore:'구매 복원',restoreS:'다른 폰에서 산 것도 불러와요',app:'앱 설정',snd:'소리',ver:'앱 버전',lang:'언어',info:'정보',priv:'개인정보처리방침',terms:'이용약관',mail:'문의하기',del:'계정 삭제',back:'뒤로',google:'Google',kakao:'카카오',done:'불러왔어요'},
- en:{t:'Settings',acc:'Account',login:'Sign in',loginS:'Google or Kakao',logout:'Sign out',buy:'Purchases',sub:'1-month pass',subOn:'Active',subOff:'None',next:'Renews',own:'Books bought',none:'None',picks:'Picks left',manage:'Manage subscription',manageS:'Cancel or change in Play Store',restore:'Restore purchases',restoreS:'Bring back what you bought on another phone',app:'App',snd:'Sound',ver:'App version',lang:'Language',info:'About',priv:'Privacy policy',terms:'Terms of service',mail:'Contact us',del:'Delete account',back:'Back',google:'Google',kakao:'Kakao',done:'Restored'}};
+const PRIV='https://kim3073.github.io/mallang-tales/privacy.html',MAIL='kimsehyun3073@gmail.com';
+const X={ko:{t:'설정',acc:'내 계정',login:'로그인',loginS:'Google 또는 카카오',logout:'로그아웃',buy:'구매·구독',sub:'한 달 구독',subOn:'사용 중',subOff:'없음',next:'다음 결제일',own:'산 책',none:'없음',picks:'남은 고르기',manage:'구독 관리',manageS:'Play 스토어에서 해지·변경',restore:'구매 복원',restoreS:'다른 폰에서 산 것도 불러와요',app:'앱 설정',snd:'소리',drk:'다크 모드',lang:'언어',info:'정보',priv:'개인정보처리방침',mail:'문의하기',del:'계정 삭제',back:'뒤로',google:'Google',kakao:'카카오',done:'불러왔어요'},
+ en:{t:'Settings',acc:'Account',login:'Sign in',loginS:'Google or Kakao',logout:'Sign out',buy:'Purchases',sub:'1-month pass',subOn:'Active',subOff:'None',next:'Renews',own:'Books bought',none:'None',picks:'Picks left',manage:'Manage subscription',manageS:'Cancel or change in Play Store',restore:'Restore purchases',restoreS:'Bring back what you bought on another phone',app:'App',snd:'Sound',drk:'Dark mode',lang:'Language',info:'About',priv:'Privacy policy',mail:'Contact us',del:'Delete account',back:'Back',google:'Google',kakao:'Kakao',done:'Restored'}};
 const L=()=>X[LANG==='en'?'en':'ko'];
 const g=k=>{try{return localStorage.getItem(k)==='1'}catch(e){return false}};
 const gear=document.createElement('button');gear.className='ib';gear.id='gear';gear.setAttribute('aria-label','설정');
@@ -321,8 +323,9 @@ function draw(){const T=L(),u=S.user,own=(S.own||[]).map(id=>{const b=BOOKS.find
    '<button class="row" id="s_man"><span class="k">'+T.manage+'<small>'+T.manageS+'</small></span><span class="ch"></span></button>'+
    (u?'<button class="row" id="s_res"><span class="k">'+T.restore+'<small>'+T.restoreS+'</small></span><span class="ch"></span></button>':'')+'</div>'+
  '<h3>'+T.app+'</h3><div class="grp"><button class="row" id="s_snd"><span class="k">'+T.snd+'</span><span class="tg'+(g('ml_mute')?'':' on')+'"></span></button>'+
+   '<button class="row" id="s_drk"><span class="k">'+T.drk+'</span><span class="tg'+(g('ml_dark')?' on':'')+'"></span></button>'+
    '<button class="row" id="s_lang"><span class="k">'+T.lang+'</span><span class="seg"><span'+(LANG==='ko'?' class="on"':'')+'>한국어</span><span'+(LANG==='en'?' class="on"':'')+'>English</span></span></button></div>'+
- '<h3>'+T.info+'</h3><div class="grp"><button class="row" id="s_priv"><span class="k">'+T.priv+'</span><span class="ch"></span></button><button class="row" id="s_terms"><span class="k">'+T.terms+'</span><span class="ch"></span></button><button class="row" id="s_mail"><span class="k">'+T.mail+'<small>'+MAIL+'</small></span><span class="ch"></span></button><div class="row"><span class="k">'+T.ver+'</span><span class="v">'+(S.ver||'1.0.0')+'</span></div></div>'+
+ '<h3>'+T.info+'</h3><div class="grp"><button class="row" id="s_priv"><span class="k">'+T.priv+'</span><span class="ch"></span></button><button class="row" id="s_mail"><span class="k">'+T.mail+'<small>'+MAIL+'</small></span><span class="ch"></span></button></div>'+
  (u?'<h3>&nbsp;</h3><div class="grp"><button class="row red" id="s_del"><span class="k">'+T.del+'</span><span class="ch"></span></button></div>':'')+'</div>';
  const on=(id,f)=>{const e=$(id);if(e)e.onclick=f};
  on('s_back',()=>P.classList.remove('on'));
@@ -330,8 +333,8 @@ function draw(){const T=L(),u=S.user,own=(S.own||[]).map(id=>{const b=BOOKS.find
  on('s_out',()=>{if(RN)post({t:'logout'});else{S.user=null;S.email=null;store();draw()}});
  on('s_man',()=>gate(()=>{if(RN)post({t:'manageSub'});else out('https://play.google.com/store/account/subscriptions')}));
  on('s_res',()=>{if(RN)post({t:'restore'});else toast(T.done)});
- on('s_snd',()=>{$('snd').click();draw()});on('s_lang',()=>{$('lang').click();draw()});
- on('s_priv',()=>gate(()=>out(PRIV)));on('s_terms',()=>gate(()=>out(TERMS)));
+ on('s_snd',()=>{$('snd').click();draw()});on('s_drk',()=>{$('drk').click();draw()});on('s_lang',()=>{$('lang').click();draw()});
+ on('s_priv',()=>gate(()=>out(PRIV)));
  on('s_mail',()=>gate(()=>{if(RN)post({t:'mail'});else location.href='mailto:'+MAIL}));
  on('s_del',()=>gate(()=>out('https://kim3073.github.io/mallang-tales/delete-account.html')));}
 gear.onclick=()=>{draw();P.classList.add('on')};
