@@ -204,12 +204,12 @@ export default function App() {
     return () => h.remove();
   }, []);
 
-  // stop narration when the app goes to the background
+  // stop narration when the app goes to the background (잠자리 모드로 읽는 중이면 화면이 꺼져도 계속)
   useEffect(() => {
     const s = AppState.addEventListener('change', (st) => {
       if (st !== 'active')
         web.current?.injectJavaScript(
-          `try{window.VO&&VO.pause();document.querySelectorAll('audio').forEach(function(a){a.pause()})}catch(e){}true;`,
+          `try{if(!(window.__mlNight&&window.__mlNight())){window.VO&&VO.pause();document.querySelectorAll('audio').forEach(function(a){a.pause()})}}catch(e){}true;`,
         );
     });
     return () => s.remove();
