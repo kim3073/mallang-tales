@@ -3,12 +3,13 @@ import { ActivityIndicator, AppState, BackHandler, Image, Linking, StatusBar as 
 import { StatusBar, setStatusBarHidden } from 'expo-status-bar';
 import * as NavigationBar from 'expo-navigation-bar';
 import * as WebBrowser from 'expo-web-browser';
+import { createAudioPlayer, setAudioModeAsync, type AudioPlayer } from 'expo-audio';
 import { WebView as RNWebView, WebViewMessageEvent } from 'react-native-webview';
 
 // react-native-webview's class types predate React 19.3's JSX types; use it through a typed alias
 const WebView = RNWebView as unknown as React.ComponentType<any>;
 import { ErrorCode, useIAP, type Purchase } from 'expo-iap';
-import { installWww } from './src/www';
+import { installWww, WWW_DIR } from './src/www';
 import { loadEntitlements, signIn, supabase, usePick, verifyPurchase } from './src/supabase';
 import { ADMIN_EMAIL, PRODUCTS, STATE_KEY } from './src/config';
 
@@ -153,6 +154,38 @@ export default function App() {
     js(`window.__mtDefSaved&&window.__mtDefSaved(${ok},${JSON.stringify(m.id || '')},${JSON.stringify(ok ? m.items : null)})`);
   };
 
+  // ---- 잠자리 모드 자장가: 화면이 꺼져도 끊기지 않게 앱이 직접 재생 (알림창에서 멈출 수 있음) ----
+  const lull = useRef<AudioPlayer | null>(null);
+  const lullOn = useRef(false);
+  const setLull = async (on: boolean) => {
+    lullOn.current = on;
+    if (!on) {
+      if (lull.current) {
+        lull.current.pause();
+        lull.current.clearLockScreenControls();
+      }
+      return;
+    }
+    // 나레이션과 같이 들려야 하므로 다른 소리와 섞기
+    await setAudioModeAsync({ playsInSilentMode: true, shouldPlayInBackground: true, interruptionMode: 'mixWithOthers' }).catch(() => {});
+    if (!lullOn.current) return;
+    if (!lull.current) {
+      const p = createAudioPlayer({ uri: WWW_DIR + 'lullaby.mp3' });
+      p.loop = true;
+      p.volume = 0.33;
+      let was = false;
+      p.addListener('playbackStatusUpdate', (st) => {
+        if (!lullOn.current || st.isBuffering || st.playing === was) return;
+        was = st.playing;
+        // 알림창에서 멈추면 나레이션도 같이 멈추고, 다시 누르면 같이 이어짐
+        js(was ? 'if(window.__mlHeld){window.__mlHeld=0;VO.play()}' : 'if(!VO.paused){window.__mlHeld=1;VO.pause()}');
+      });
+      lull.current = p;
+    }
+    lull.current.setActiveForLockScreen(true, { title: '말랑동화' });
+    lull.current.play();
+  };
+
   // ---- messages from the page ----
   const onMessage = async (e: WebViewMessageEvent) => {
     let m: any;
@@ -167,6 +200,7 @@ export default function App() {
     } else if (m.t === 'buy') await buy(m.kind, m.book);
     else if (m.t === 'getdefs') await sendDefaults(m.story);
     else if (m.t === 'savedef') await saveDefault(m);
+    else if (m.t === 'lull') setLull(!!m.on);
     else if (m.t === 'theme') setDark(!!m.dark);
     else if (m.t === 'open' && OPEN_OK.includes(m.url)) WebBrowser.openBrowserAsync(m.url).catch(() => {});
     else if (m.t === 'mail') Linking.openURL('mailto:' + CONTACT).catch(() => {});
@@ -236,6 +270,7 @@ export default function App() {
         allowFileAccess
         allowFileAccessFromFileURLs
         allowingReadAccessToURL={uri.replace(/index\.html$/, '')}
+        injectedJavaScriptBeforeContentLoaded="window.__mlNative=true;true;"
         domStorageEnabled
         javaScriptEnabled
         mediaPlaybackRequiresUserAction={false}
