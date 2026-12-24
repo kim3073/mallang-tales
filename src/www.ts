@@ -3,7 +3,7 @@
 // so an EAS Update that changes a page or a picture only re-copies that file.
 import { Asset } from 'expo-asset';
 import * as FS from 'expo-file-system/legacy';
-import { WWW, WWW_VERSION } from './wwwManifest';
+import { PACKS, WWW, WWW_VERSION } from './wwwManifest';
 
 export const WWW_DIR = FS.documentDirectory + 'www/';
 const DONE = FS.documentDirectory + 'www.json';
@@ -22,8 +22,11 @@ export async function installWww(onProgress?: (n: number, total: number) => void
   const done = await readDone();
   if (done.v === WWW_VERSION) return WWW_DIR + 'index.html';
   const todo = WWW.filter(([p, h]) => done.files[p] !== h);
+  // several small files travel in one pack file; unpack only the packs that hold a changed file
+  const packs = PACKS.map(([mod, ent]) => ({ mod, ent: ent.filter(([p, h]) => done.files[p] !== h) })).filter((x) => x.ent.length);
+  const total = todo.length + packs.reduce((a, x) => a + x.ent.length, 0);
   const dirs = new Set<string>();
-  for (const [p] of todo) {
+  for (const [p] of [...todo, ...packs.flatMap((x) => x.ent)]) {
     const i = p.lastIndexOf('/');
     if (i > 0) dirs.add(p.slice(0, i));
   }
@@ -43,9 +46,27 @@ export async function installWww(onProgress?: (n: number, total: number) => void
       }),
     );
     n = Math.min(todo.length, i + step);
-    onProgress?.(n, todo.length);
+    onProgress?.(n, total);
   }
-  done.v = WWW_VERSION;
+  let ok = true;
+  for (const { mod, ent } of packs) {
+    try {
+      const a = Asset.fromModule(mod);
+      await a.downloadAsync();
+      const from = a.localUri || a.uri;
+      for (const [p, h, position, length] of ent) {
+        const data = await FS.readAsStringAsync(from, { encoding: FS.EncodingType.Base64, position, length });
+        await FS.writeAsStringAsync(WWW_DIR + p, data, { encoding: FS.EncodingType.Base64 });
+        done.files[p] = h;
+        onProgress?.(++n, total);
+      }
+    } catch (e) {
+      // keep the app usable and try this pack again at the next start
+      console.warn('unpack failed', e);
+      ok = false;
+    }
+  }
+  if (ok) done.v = WWW_VERSION;
   await FS.writeAsStringAsync(DONE, JSON.stringify(done));
   return WWW_DIR + 'index.html';
 }
