@@ -34,7 +34,7 @@ if(D.body)go();else D.addEventListener('DOMContentLoaded',go);
 </script>
 <script id="appgate">
 (()=>{const id=location.pathname.split('/').filter(Boolean).slice(-2)[0],K='storybook_app_v2';let S={opened:[],own:[],all:false};try{Object.assign(S,JSON.parse(localStorage.getItem(K)||'{}'))}catch(e){}
-if(S.all||S.sub||S.own.includes(id)||['deco','bdeco','gdeco','sdeco','pdeco','jdeco'].includes(id))return;
+if(S.all||S.sub||S.own.includes(id)||['deco','bdeco','gdeco','sdeco','pdeco','jdeco','hdeco'].includes(id))return;
 location.replace('../index.html?locked='+id);})();
 </script>
 
