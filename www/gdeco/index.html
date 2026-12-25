@@ -34,7 +34,7 @@ if(D.body)go();else D.addEventListener('DOMContentLoaded',go);
 </script>
 <script id="appgate">
 (()=>{const id=location.pathname.split('/').filter(Boolean).slice(-2)[0],K='storybook_app_v2';let S={opened:[],own:[],all:false};try{Object.assign(S,JSON.parse(localStorage.getItem(K)||'{}'))}catch(e){}
-if(S.all||S.sub||S.own.includes(id)||['deco','bdeco','gdeco','sdeco','pdeco','jdeco','hdeco'].includes(id))return;
+if(S.all||S.sub||S.own.includes(id)||['deco','bdeco','gdeco','sdeco','pdeco','jdeco','hdeco','kdeco','xdeco','mdeco'].includes(id))return;
 location.replace('../index.html?locked='+id);})();
 </script>
 
@@ -600,7 +600,7 @@ window.FXSPREAD=false;window.FXD=o=>{if(!window.FXSPREAD||!on()||!A.classList.co
  return[(g.W/2+(cx-g.W/2)*g.KX)-cx,(g.H/2+(cy-g.H/2)*g.KY)-cy]};
 let cv=null;
 window.FXL=()=>{
- if(!on()){st.style.overflow='';st.style.transform='';window.__fxK=1;if(tx)tx.style.transform='';if(cv)cv.style.display='none';bg.style.visibility='';if(tx){tx.style.top='';tx.style.width=''}return}
+ if(!on()){const v0=document.getElementById('veil');if(v0)v0.style.visibility='';st.style.overflow='';st.style.transform='';window.__fxK=1;if(tx)tx.style.transform='';if(cv)cv.style.display='none';bg.style.visibility='';if(tx){tx.style.top='';tx.style.width=''}return}
  const g=geo();st.style.overflow=g.tall?'':'hidden';
  // 폴드·태블릿: 그림과 파츠를 가로로 화면을 꽉 채우게 같이 늘림 (최대 35%, 그 이상 넓은 화면은 남는 곳 검은색) (글자는 그대로)
  const k=g.tall?1:Math.max(1,Math.min(1.35,g.W/g.S));window.__fxK=k;st.style.transform=k>1?'scaleX('+k+')':'';
@@ -620,8 +620,9 @@ window.FXL=()=>{
  if(v&&getComputedStyle(v).display!=='none'){const cs=getComputedStyle(v),c=(cs.backgroundImage.match(/rgba?\([^)]*\)/g)||[]);
   if(c.length>=2){x.globalAlpha=+cs.opacity;const vh=0.42*g.sh;
    const gr=x.createLinearGradient(0,g.T,0,g.T+vh);gr.addColorStop(0,c[0]);gr.addColorStop(.45,c[1]);gr.addColorStop(1,c[2]||'rgba(0,0,0,0)');
-   if(g.T>0){x.fillStyle=c[0];x.fillRect(0,0,g.W,g.T)}
-   x.fillStyle=gr;if(g.tall&&g.L>0){x.fillRect(0,g.T,g.L,vh);x.fillRect(g.L+g.S,g.T,g.W-g.L-g.S,vh)}
+   // 바형 폰: 어두운 막을 한 번에 그림 (따로 그리면 이음매에 얇은 줄이 보임)
+   v.style.visibility=g.tall?'hidden':'';
+   if(g.tall){x.fillStyle=gr;x.fillRect(0,0,g.W,g.T+vh)}else if(g.T>0){x.fillStyle=c[0];x.fillRect(0,0,g.W,g.T)}
    x.globalAlpha=1}}
  bg.style.visibility='hidden'};
 bg.addEventListener('load',()=>{if(on())FXL()});
@@ -794,17 +795,19 @@ modeWatch();
 }catch(e){console.log('mlx',e)}})();
 </script>
 <script id="mllull">
-// 잠자리 모드 + 그냥 읽기: 오르골 자장가 (마지막 장면 뒤에도 계속)
+// 잠자리 모드 + 그냥 읽기: 오르골 자장가 5곡 이어서 (마지막 장면 뒤에도 계속, 다음 책은 듣던 곳부터)
 (()=>{try{const F=window._f.F,ms=document.getElementById('msel');
 const bed=()=>{try{return localStorage.getItem('ml_bed')==='1'}catch(e){return false}};
 const night=window.__mlNight=()=>bed()&&F.mode==='read'&&!(ms&&ms.classList.contains('on'));
 const A=window.__mlLull=new Audio();A.loop=true;A.volume=.33;A.preload='none';let was=null;
 function sync(){const on=night();
  if(window.__mlNative){if(on!==was)window.ReactNativeWebView.postMessage(JSON.stringify({t:'lull',on}));was=on;return}
- if(on){if(A.paused){if(!A.src)A.src='../lullaby.mp3';A.play().catch(()=>{})}}else if(!A.paused)A.pause()}
+ if(on){if(A.paused){if(!A.src){A.src='../lullaby.mp3';const t=+localStorage.getItem('ml_lull')||0;if(t>0)A.addEventListener('loadedmetadata',()=>{if(t<A.duration-3)A.currentTime=t},{once:true})}A.play().catch(()=>{})}}else if(!A.paused)A.pause()}
+let sv=0;const keep=()=>{try{if(A.currentTime>0)localStorage.setItem('ml_lull',A.currentTime.toFixed(1))}catch(e){}};
+A.addEventListener('timeupdate',()=>{if(Math.abs(A.currentTime-sv)>4){sv=A.currentTime;keep()}});A.addEventListener('pause',keep);
 const mo=new MutationObserver(sync);mo.observe(document.getElementById('app'),{attributes:true,attributeFilter:['class']});if(ms)mo.observe(ms,{attributes:true,attributeFilter:['class']});
 VO.addEventListener('play',sync);sync();
-addEventListener('pagehide',()=>{if(window.__mlNative&&was){was=null;window.ReactNativeWebView.postMessage(JSON.stringify({t:'lull',on:false}))}});
+addEventListener('pagehide',()=>{keep();if(window.__mlNative&&was){was=null;window.ReactNativeWebView.postMessage(JSON.stringify({t:'lull',on:false}))}});
 }catch(e){console.log('lull',e)}})();
 </script>
 <script id="mlwt">window.MLWT=[[[0.0,0.42],[0.42,0.96],[0.96,1.9],[1.9,2.52],[2.52,2.86],[2.86,3.98],[4.52,5.02],[5.02,5.5],[5.5,5.74],[5.74,6.24],[6.24,6.9],[6.9,7.14],[7.14,7.82],[7.82,8.14],[8.14,8.7],[9.28,9.86],[9.86,11.2],[11.2,11.7],[11.7,12.26],[12.26,12.64],[12.64,12.96],[12.96,13.68]],[[0.0,0.5],[0.5,1.76],[1.76,2.38],[2.38,3.02],[3.76,4.0],[4.0,4.24],[4.24,4.94],[4.94,5.82],[5.82,6.04],[6.04,6.26],[6.26,6.56],[6.56,7.58],[7.58,7.94],[7.94,8.23],[9.16,9.62],[10.18,10.32],[10.32,10.68],[10.68,11.48],[12.2,12.44],[12.44,13.02],[13.02,13.42],[13.42,13.68],[13.94,14.58],[14.58,15.18]],[[0.0,0.24],[0.48,0.91],[1.64,2.3],[2.3,2.88],[2.88,3.3],[3.3,3.88],[4.46,5.12],[5.12,5.64],[5.64,6.34],[6.72,7.38],[7.38,8.06],[8.06,8.4],[8.4,9.28],[9.28,9.72],[9.72,10.4],[10.56,11.22],[11.22,11.88],[11.88,12.14],[12.14,12.42],[12.42,12.79]],[[0.0,0.36],[0.36,0.88],[1.24,1.46],[1.46,1.96],[1.96,2.42],[3.16,3.7],[3.7,3.96],[3.96,4.54],[4.54,4.88],[4.88,5.3],[5.3,5.8],[5.8,6.54],[6.54,7.1],[7.54,8.02],[8.02,8.26],[8.26,8.38],[8.38,8.72],[8.72,9.24],[9.82,10.2],[10.2,10.82],[10.82,11.38],[11.38,11.7],[11.7,12.16]],[[0.0,0.78],[0.78,1.02],[1.02,1.46],[1.46,1.62],[1.62,2.26],[2.9,3.46],[3.46,4.0],[4.0,4.86],[5.52,5.76],[5.76,6.46],[6.46,6.9],[7.56,7.78],[8.22,8.38],[8.56,8.74],[8.74,9.14],[9.74,10.26],[10.26,10.94],[10.94,11.4],[11.4,11.7],[11.7,12.24]],[[0.0,0.5],[0.5,1.14],[1.14,1.84],[2.77,3.12],[3.12,3.52],[3.52,4.12],[4.12,4.74],[4.74,5.14],[5.14,5.36],[5.36,5.68],[5.68,5.86],[6.54,7.0],[7.0,7.4],[7.4,7.9],[7.9,8.2],[8.2,8.96],[9.49,10.02],[10.02,10.78],[10.78,11.28],[11.28,11.84],[12.21,12.46]],[[0.0,0.54],[0.54,1.26],[1.26,1.74],[1.74,2.06],[2.06,2.66],[2.66,3.12],[3.9,4.26],[4.26,4.8],[4.8,5.3],[5.88,6.12],[6.12,6.44],[6.44,7.42],[7.42,7.94],[7.94,8.36],[8.36,9.38],[9.38,10.2],[10.2,11.06],[11.06,11.5],[11.5,11.68],[11.68,12.5]],[[0.0,0.34],[0.34,0.84],[0.84,1.16],[1.16,1.94],[1.94,2.66],[2.66,3.06],[3.06,3.66],[4.28,4.96],[4.96,5.48],[5.48,6.18],[6.18,6.78],[7.56,7.96],[7.96,8.5],[8.5,9.12],[9.12,10.06],[10.06,10.24],[10.24,10.78],[10.78,11.16],[11.16,11.62],[12.24,13.08],[13.08,13.3],[13.3,13.66],[13.66,14.22],[14.22,14.86]],[[0.0,0.48],[0.48,1.16],[1.16,1.7],[1.7,2.58],[3.14,3.36],[4.1,4.24],[4.24,4.36],[4.36,4.66],[4.66,5.28],[5.74,6.52],[6.52,6.82],[7.12,7.68],[7.68,8.32],[8.32,8.74],[8.74,9.5],[9.5,9.73],[9.73,10.18]],[[0.0,0.18],[0.18,0.48],[0.48,0.72],[0.72,0.96],[0.96,1.36],[1.68,2.64],[2.64,3.26],[3.26,3.68],[3.68,4.14],[4.14,4.74],[5.3,5.84],[6.02,6.38],[6.38,6.64],[6.64,7.02],[7.02,7.36],[7.36,7.7],[7.7,8.06],[8.66,9.2],[9.2,9.76],[9.76,10.5],[10.5,11.16],[11.16,11.76],[11.76,12.22],[12.22,12.6],[12.6,13.14]],[[0.0,0.46],[0.46,0.88],[0.88,1.18],[1.18,1.64],[2.28,2.94],[2.94,3.42],[3.42,3.78],[3.78,3.94],[3.94,4.52],[4.52,5.42],[6.08,6.44],[6.44,6.9],[6.9,7.46],[7.46,8.28],[8.28,9.24],[9.24,9.56],[9.56,11.64],[9.56,11.64],[11.64,11.94],[11.94,12.12],[12.12,13.02],[13.6,14.22],[14.22,14.64],[14.64,15.36]],[[0.0,0.56],[0.56,1.22],[1.22,1.44],[1.98,2.92],[2.92,3.52],[3.52,3.76],[3.76,4.1],[4.1,5.06],[5.06,5.86],[5.86,6.34],[6.34,6.68],[6.68,7.3],[7.3,7.96],[7.96,8.48],[9.0,9.72],[9.72,9.96],[9.96,10.32],[10.32,11.02],[11.28,11.54],[11.54,12.18],[12.6,13.18],[13.18,13.72],[13.72,14.23]],[[0.0,0.66],[0.66,1.62],[1.62,2.11],[2.28,2.8],[2.8,3.74],[4.02,5.0],[5.0,5.58],[5.58,5.9],[5.9,6.54],[6.54,6.89],[7.24,7.66],[7.66,8.0],[8.0,8.72],[8.72,9.02],[9.02,9.4],[9.4,9.9],[9.9,10.5],[11.18,11.48],[11.48,12.26],[12.26,12.7],[12.7,13.48],[13.48,13.76]],[[0.0,0.54],[0.54,0.72],[0.72,1.0],[1.0,1.48],[1.94,2.62],[2.62,2.92],[2.92,3.38],[3.89,4.42],[4.42,4.82],[4.82,5.02],[5.02,5.32],[5.32,5.66],[5.66,6.28],[6.28,6.63],[7.48,8.62],[8.62,9.0],[9.14,9.42],[9.42,10.04],[10.67,11.2],[11.2,11.76],[11.76,12.42]],[[0.0,0.18],[0.18,0.48],[0.48,1.08],[1.08,1.78],[1.78,1.98],[1.98,2.3],[2.3,2.68],[2.68,3.26],[3.8,4.16],[4.34,4.98],[4.98,5.42],[5.65,6.1],[6.1,6.62],[6.62,7.1],[7.5,7.84],[7.84,8.34],[8.34,8.62],[8.62,9.3],[9.3,9.98]],[[0.0,0.32],[0.32,0.76],[0.76,0.98],[0.98,1.68],[1.68,2.38],[2.38,2.72],[2.72,3.14],[3.14,3.78],[4.42,4.84],[4.84,5.0],[5.0,5.68],[5.68,6.16],[6.16,6.3],[6.3,6.84],[7.44,8.14],[8.14,8.46],[8.46,8.72],[8.72,9.38],[9.38,9.82],[9.82,10.2],[10.2,10.62],[10.62,10.88],[10.88,11.27],[12.1,12.46]],[[0.0,0.36],[0.36,1.16],[1.16,1.58],[1.58,1.84],[1.84,1.98],[1.98,2.44],[2.44,3.48],[3.48,3.98],[4.68,5.32],[5.32,5.88],[5.88,6.16],[6.16,6.44],[6.44,7.28],[7.28,8.16],[8.92,9.32],[9.32,9.78],[9.78,10.5],[10.5,10.88],[10.88,11.34],[11.34,11.98],[11.98,12.32],[12.32,12.98],[12.98,13.62]]];</script>
