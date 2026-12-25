@@ -722,9 +722,7 @@ html.dark .mlx-card{background:#2e2622;border-color:#3a302b;box-shadow:0 6px 0 #
 .mlx-coach .bub{background:#FFF8EC;color:#4A3326;border-radius:20px;padding:14px 18px;max-width:300px;text-align:center;font-size:17px;line-height:1.5;box-shadow:0 6px 18px #0004;font-family:"Gowun Dodum",sans-serif}
 .mlx-hand{position:fixed;width:64px;height:64px;z-index:19001;pointer-events:none;animation:mlxdrag 2.2s ease-in-out infinite}
 @keyframes mlxdrag{0%{transform:translate(0,0) scale(1);opacity:0}10%{opacity:1}25%{transform:translate(0,0) scale(.85)}75%{transform:translate(var(--dx),var(--dy)) scale(.85);opacity:1}90%{transform:translate(var(--dx),var(--dy)) scale(1);opacity:0}100%{opacity:0}}
-.mlx-bed{position:fixed;inset:0;z-index:15000;pointer-events:none;background:#1a0f0599;transition:background 1.2s}
-.mlx-bed.end{background:#000;pointer-events:auto;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:12px;color:#f1e5d6;font-family:Jua,sans-serif;font-size:28px}
-.mlx-bed.end small{font-family:"Gowun Dodum",sans-serif;font-size:14px;opacity:.7}
+
 </style>
 <script id="mlxjs">
 // 이어서 읽기 기록, 첫 꾸미기 안내, 다 읽으면/꾸미면 스티커, 꾸민 장면 앨범 저장, 잠자리 모드
@@ -732,8 +730,8 @@ html.dark .mlx-card{background:#2e2622;border-color:#3a302b;box-shadow:0 6px 0 #
 const F=window._f.F,SM=window._f.setMode;
 const ID=location.pathname.split('/').slice(-2,-1)[0]||'deco';
 const EN=document.documentElement.lang==='en';
-const T=EN?{coach:'Press and drag a picture from the drawer onto the page!',ok:'Got it',got:'You got a sticker!',r:'You read the whole story',d:'You decorated to the end',night:'Good night',tap:'Tap to go back'}
-          :{coach:'서랍에서 그림을 꾹 눌러 그림 위로 끌어다 놓아 보세요!',ok:'알겠어요',got:'스티커를 받았어요!',r:'끝까지 읽었어요',d:'끝까지 꾸몄어요',night:'잘 자요',tap:'누르면 돌아가요'};
+const T=EN?{coach:'Press and drag a picture from the drawer onto the page!',ok:'Got it',got:'You got a sticker!',r:'You read the whole story',d:'You decorated to the end'}
+          :{coach:'서랍에서 그림을 꾹 눌러 그림 위로 끌어다 놓아 보세요!',ok:'알겠어요',got:'스티커를 받았어요!',r:'끝까지 읽었어요',d:'끝까지 꾸몄어요'};
 const ls={g:(k,d)=>{try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}},s:(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
 const $=id=>document.getElementById(id);
 
@@ -742,9 +740,9 @@ const rec=()=>{try{ls.s('ml_last',{id:ID,pg,lang:EN?'en':'ko',m:F.mode||'read',t
 const _show=window.show;window.show=function(n){const r=_show.apply(this,arguments);rec();return r};
 
 // ── 잠자리 모드 ──
-const BED=ls.g('ml_bed',0)===1;let bedEl=null;
-function bedSync(){const on=BED&&F.mode==='read';if(on&&!bedEl){bedEl=document.createElement('div');bedEl.className='mlx-bed';document.body.appendChild(bedEl)}
- if(!on&&bedEl){bedEl.remove();bedEl=null}try{VO.volume=on?0.6:1}catch(e){}if(on&&!F.auto){F.auto=1;try{localStorage.setItem(KEY+'_feat',JSON.stringify(F));const a=$('autob');if(a){a.textContent=EN?a.textContent:'⏩ 자동 넘김 켜짐';a.classList.remove('off')}}catch(e){}}}
+const BED=ls.g('ml_bed',0)===1;
+// 화면을 꺼도 끝까지 읽어 주도록 자동 넘김만 켬 (화면 모양은 그대로)
+function bedSync(){const on=BED&&F.mode==='read';try{VO.volume=on?0.6:1}catch(e){}if(on&&!F.auto){F.auto=1;try{localStorage.setItem(KEY+'_feat',JSON.stringify(F));const a=$('autob');if(a){a.textContent=EN?a.textContent:'⏩ 자동 넘김 켜짐';a.classList.remove('off')}}catch(e){}}}
 
 // ── 첫 꾸미기 안내 ──
 function coach(){if(ls.g('ml_coach',0)||F.mode!=='deco')return;const dw=document.querySelector('.drawer .slot:not(.fill)')||document.querySelector('.drawer');if(!dw)return;
@@ -763,9 +761,7 @@ function confetti(){const C=['#F6B48A','#F2A7B6','#BFE0F2','#BFE3C8','#F2C94C'];
 function award(k){const S=ls.g('ml_stickers',{});S[ID]=S[ID]||{};if(S[ID][k])return false;S[ID][k]=Date.now();ls.s('ml_stickers',S);
  const v=document.createElement('div');v.className='mlx-veil';v.innerHTML='<div class="mlx-card"><div class="mlx-stk"><img src="../covers/'+ID+'_b.jpg" alt=""><i>'+(k==='r'?'⭐':'🎨')+'</i></div><h3>'+T.got+'</h3><p>'+(k==='r'?T.r:T.d)+'</p><button class="mlx-btn">'+T.ok+'</button></div>';
  document.body.appendChild(v);requestAnimationFrame(()=>v.classList.add('on'));confetti();v.querySelector('button').onclick=()=>v.remove();return true}
-VO.addEventListener('ended',()=>{if(F.mode!=='read'||pg!==PAGES.length-1)return;
- const got=award('r');
- if(BED){setTimeout(()=>{if(!bedEl)return;bedEl.classList.add('end');bedEl.innerHTML='🌙<div>'+T.night+'</div><small>'+T.tap+'</small>';bedEl.onclick=()=>{location.href='../index.html'}},got?2600:900)}});
+VO.addEventListener('ended',()=>{if(F.mode!=='read'||pg!==PAGES.length-1)return;award('r')});
 
 // ── 꾸민 장면 앨범 (기기 안 IndexedDB) ──
 const DB=()=>new Promise((res,rej)=>{const q=indexedDB.open('mlalbum',1);q.onupgradeneeded=()=>q.result.createObjectStore('p');q.onsuccess=()=>res(q.result);q.onerror=()=>rej(q.error)});
