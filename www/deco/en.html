@@ -742,7 +742,7 @@ const _show=window.show;window.show=function(n){const r=_show.apply(this,argumen
 // ── 잠자리 모드 ──
 const BED=ls.g('ml_bed',0)===1;
 // 화면을 꺼도 끝까지 읽어 주도록 자동 넘김만 켬 (화면 모양은 그대로)
-function bedSync(){const on=BED&&F.mode==='read';try{VO.volume=on?0.6:1}catch(e){}if(on&&!F.auto){F.auto=1;try{localStorage.setItem(KEY+'_feat',JSON.stringify(F));const a=$('autob');if(a){a.textContent=EN?a.textContent:'⏩ 자동 넘김 켜짐';a.classList.remove('off')}}catch(e){}}}
+function bedSync(){const on=BED&&F.mode==='read';if(on&&!F.auto){F.auto=1;try{localStorage.setItem(KEY+'_feat',JSON.stringify(F));const a=$('autob');if(a){a.textContent=EN?a.textContent:'⏩ 자동 넘김 켜짐';a.classList.remove('off')}}catch(e){}}}
 
 // ── 첫 꾸미기 안내 ──
 function coach(){if(ls.g('ml_coach',0)||F.mode!=='deco')return;const dw=document.querySelector('.drawer .slot:not(.fill)')||document.querySelector('.drawer');if(!dw)return;
