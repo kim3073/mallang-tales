@@ -1,0 +1,31 @@
+# 커밋 메시지에 [ota]가 있을 때만 앱 업데이트를 보냄 (Expo 무료 작업 시간을 쓰지 않음)
+name: ota
+on:
+  push:
+    branches: [main, v2-live]
+permissions:
+  contents: read
+concurrency:
+  group: ota-${{ github.ref_name }}
+jobs:
+  update:
+    if: contains(github.event.head_commit.message, '[ota]')
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
+      # 폰에 설치된 앱의 버전 값과, 그 앱을 빌드한 커밋
+      RV: ${{ github.ref_name == 'main' && 'd4cfbd054ed0e587e90f2ba622ff3fd176b2184e' || '47f8cb3aafef4c839656484c334ad97bd1f8384c' }}
+      BUILT: ${{ github.ref_name == 'main' && 'fa8302813fad67e41bde953a12160ec6d88a5082' || '781555b6bb8d6770ba6838e72c0b43d33133e7d6' }}
+    steps:
+      - uses: actions/checkout@v4
+        with: { fetch-depth: 0 }
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm }
+      - run: npm ci
+      - name: native parts must be the same as in the installed build
+        run: git diff --exit-code --stat "$BUILT" HEAD -- package.json package-lock.json app.json assets eas.json
+      - name: use the installed build's runtime version
+        run: node -e "const f=require('fs'),j=JSON.parse(f.readFileSync('app.json'));j.expo.runtimeVersion=process.env.RV;f.writeFileSync('app.json',JSON.stringify(j,null,2))"
+      - name: publish
+        run: npx --yes eas-cli@latest update --channel production --environment production --platform android --non-interactive --message "$(git log -1 --pretty=%s)"
