@@ -131,12 +131,13 @@ html.dark .modal{background:#000a}
   <button id="g_x" class="mx">닫기</button>
 </div></div>
 <script>
+// c: k=전래동화, w=세계동화, o=말랑동화(자작) — 책이 한 권도 없는 탭은 숨김
 const BOOKS=[
- {id:'deco',t:'해님달님',e:'The Sun and the Moon'},{id:'bdeco',t:'방귀쟁이 며느리',e:'The Farting Bride'},{id:'gdeco',t:'호랑이와 곶감',e:'The Tiger and the Dried Persimmon'},
- {id:'sdeco',t:'잠자는 숲속의 공주',e:'Sleeping Beauty'},{id:'pdeco',t:'아기 돼지 삼 형제',e:'The Three Little Pigs'},
- {id:'jdeco',t:'견우와 직녀',e:'Gyeonwoo and Jiknyeo'},
- {id:'hdeco',t:'의좋은 형제',e:'The Loving Brothers'},
- {id:'kdeco',t:'은혜 갚은 까치',e:'The Grateful Magpies'},{id:'xdeco',t:'금도끼 은도끼',e:'The Golden Axe and the Silver Axe'},{id:'mdeco',t:'소금을 만드는 맷돌',e:'The Magic Millstone'}];
+ {id:'deco',c:'k',t:'해님달님',e:'The Sun and the Moon'},{id:'bdeco',c:'k',t:'방귀쟁이 며느리',e:'The Farting Bride'},{id:'gdeco',c:'k',t:'호랑이와 곶감',e:'The Tiger and the Dried Persimmon'},
+ {id:'sdeco',c:'w',t:'잠자는 숲속의 공주',e:'Sleeping Beauty'},{id:'pdeco',c:'w',t:'아기 돼지 삼 형제',e:'The Three Little Pigs'},
+ {id:'jdeco',c:'k',t:'견우와 직녀',e:'Gyeonwoo and Jiknyeo'},
+ {id:'hdeco',c:'k',t:'의좋은 형제',e:'The Loving Brothers'},
+ {id:'kdeco',c:'k',t:'은혜 갚은 까치',e:'The Grateful Magpies'},{id:'xdeco',c:'k',t:'금도끼 은도끼',e:'The Golden Axe and the Silver Axe'},{id:'mdeco',c:'k',t:'소금을 만드는 맷돌',e:'The Magic Millstone'}];
 const LK='storybook_lang';let LANG='ko';try{LANG=localStorage.getItem(LK)==='en'?'en':'ko'}catch(e){}
 const TX={ko:{h:'말랑동화',b:'EN',pick:'이 책 열기',one:'이 동화 1편',set:'10권 고르기',sub:'한 달 구독',left:'권 남음',x:'닫기',lt:'로그인',lg:'Google로 계속하기',lk:'카카오로 계속하기',ln:'네이버로 계속하기',gt:'보호자 확인',gok:'확인',del:'계정 삭제',delq:'계정 삭제 요청 페이지를 열까요?',subn:'한 달 구독은 매달 자동으로 갱신돼요. Play 스토어 › 결제 및 정기 결제에서 언제든 해지할 수 있어요.'},
  en:{h:'Mallang Tales',b:'한국어',pick:'Open this book',one:'This story',set:'Pick 10 books',sub:'1-month pass',left:' left',x:'Close',lt:'Sign in',lg:'Continue with Google',lk:'Continue with Kakao',ln:'Continue with Naver',gt:'For grown-ups',gok:'OK',del:'Delete account',delq:'Open the account deletion request page?',subn:'The 1-month pass renews automatically every month. You can cancel anytime in Play Store › Payments & subscriptions.'}};
@@ -203,8 +204,12 @@ S.onclick=()=>{p('ml_mute',!g('ml_mute'));draw()};D.onclick=()=>{p('ml_dark',!g(
 .pills{display:flex;gap:8px;margin:0 0 12px}
 .pill{flex:1;min-height:46px;padding:0 8px;display:flex;align-items:center;justify-content:center;gap:6px;background:var(--card);border:2.5px solid var(--line);border-radius:16px;box-shadow:0 3px 0 var(--line);font-size:14.5px;white-space:nowrap}
 .pill svg{width:20px;height:20px;flex:none;stroke:var(--ink);fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
-.pill.on{background:#3b3357;border-color:#2a2440;color:#f4ecff;box-shadow:0 3px 0 #2a2440}
-.pill.on svg{stroke:#f4ecff}
+.ib.on{background:#3b3357;border-color:#2a2440;box-shadow:0 3px 0 #2a2440}
+.ib.on svg{stroke:#ffe08a;fill:#ffe08a}
+.tabs{display:flex;gap:6px;margin:0 0 12px;overflow-x:auto;scrollbar-width:none}
+.tabs::-webkit-scrollbar{display:none}
+.tab{flex:1 0 auto;min-height:44px;padding:0 10px;font-family:Jua,sans-serif;font-size:17px;color:var(--ink2);background:none;border:0;border-bottom:3px solid var(--line);white-space:nowrap}
+.tab.on{color:var(--ink);border-bottom-color:var(--apricot-d)}
 .pill:active{transform:translateY(2px);box-shadow:0 1px 0 var(--line)}
 .bn .bd{position:absolute;right:10px;top:50%;translate:0 -50%;z-index:1;display:flex;gap:4px}
 .bn .bd i{width:30px;height:30px;border-radius:50%;background:#fff8ecee;display:grid;place-items:center;font-style:normal;font-size:15px;box-shadow:0 2px 6px #4a332620}
@@ -231,17 +236,20 @@ html.dark .sheet{border-color:#3a302b}
 // 처음 화면: 이어서 읽기, 스티커 모음, 내가 꾸민 동화, 잠자리 모드, 책 여는 효과, 다 읽은 표시
 (()=>{const $=id=>document.getElementById(id);
 const ls={g:(k,d)=>{try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}},s:(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
-const X={ko:{cont:'이어서 읽기',pg:'쪽',stk:'스티커',alb:'내가 꾸민 동화',bed:'잠자리',bedon:'잠자리 켜짐',r:'끝까지 읽기',d:'끝까지 꾸미기',sh:'내 스티커',ah:'내가 꾸민 동화',empty:'아직 꾸민 장면이 없어요.<br>내가 꾸미기에서 저장하면 여기에 모여요.',x:'닫기'},
- en:{cont:'Continue',pg:'p.',stk:'Stickers',alb:'My pages',bed:'Bedtime',bedon:'Bedtime on',r:'Read it all',d:'Decorated it all',sh:'My stickers',ah:'My decorated pages',empty:'No decorated pages yet.<br>Save a page in Decorate to see it here.',x:'Close'}};
+const X={ko:{cont:'이어서 읽기',pg:'쪽',stk:'스티커',alb:'내가 꾸민 동화',bed:'잠자리 모드',tab:{all:'전체',k:'전래동화',w:'세계동화',o:'말랑동화'},r:'끝까지 읽기',d:'끝까지 꾸미기',sh:'내 스티커',ah:'내가 꾸민 동화',empty:'아직 꾸민 장면이 없어요.<br>내가 꾸미기에서 저장하면 여기에 모여요.',x:'닫기'},
+ en:{cont:'Continue',pg:'p.',stk:'Stickers',alb:'My pages',bed:'Bedtime mode',tab:{all:'All',k:'Korean Tales',w:'World Tales',o:'Mallang Originals'},r:'Read it all',d:'Decorated it all',sh:'My stickers',ah:'My decorated pages',empty:'No decorated pages yet.<br>Save a page in Decorate to see it here.',x:'Close'}};
 const L=()=>X[document.documentElement.lang==='en'?'en':'ko'];
 const ICO={stk:'<svg viewBox="0 0 24 24"><path d="M12 3l2.6 5.6 6.1.7-4.5 4.2 1.2 6L12 16.6 6.6 19.5l1.2-6L3.3 9.3l6.1-.7z"/></svg>',
  alb:'<svg viewBox="0 0 24 24"><rect x="3.5" y="4.5" width="17" height="15" rx="3"/><circle cx="9" cy="10" r="1.8"/><path d="M20 16l-5-5-8 8"/></svg>',
- bed:'<svg viewBox="0 0 24 24"><path d="M3 18V7M3 13h18v5M21 18v-3a3 3 0 0 0-3-3h-7v1"/><circle cx="7" cy="10.5" r="1.6"/></svg>'};
+ bed:'<svg viewBox="0 0 24 24"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/></svg>'};
 const head=document.querySelector('.wrap h1');
 const cont=document.createElement('button');cont.className='cont';cont.id='cont';
 const pills=document.createElement('div');pills.className='pills';
-pills.innerHTML='<button class="pill" id="p_stk"></button><button class="pill" id="p_alb"></button><button class="pill" id="p_bed"></button>';
+pills.innerHTML='<button class="pill" id="p_stk"></button><button class="pill" id="p_alb"></button>';
 head.after(cont,pills);
+const bedb=document.createElement('button');bedb.className='ib';bedb.id='p_bed';bedb.innerHTML=ICO.bed;head.querySelector('.hb').appendChild(bedb);
+const tabs=document.createElement('div');tabs.className='tabs';tabs.id='tabs';pills.after(tabs);
+let TAB='all';try{TAB=sessionStorage.getItem('ml_tab')||'all'}catch(e){}
 const sm=document.createElement('div');sm.className='modal';sm.id='stkm';sm.innerHTML='<div class="sheet"><h2 id="sm_t"></h2><div class="sgrid" id="sgrid"></div><button class="mx" id="sm_x"></button></div>';
 const am=document.createElement('div');am.className='modal';am.id='albm';am.innerHTML='<div class="sheet"><h2 id="am_t"></h2><div class="agrid" id="agrid"></div><button class="mx" id="am_x"></button></div>';
 const vw=document.createElement('div');vw.className='view';vw.id='view';vw.innerHTML='<img id="vimg" alt=""><button class="mx" id="v_x" style="color:#fff"></button>';
@@ -249,8 +257,12 @@ document.body.append(sm,am,vw);
 const nm=id=>{const b=BOOKS.find(x=>x.id===id);return b?(document.documentElement.lang==='en'?b.e:b.t):''};
 function draw(){const T=L(),S=ls.g('ml_stickers',{});let n=0;BOOKS.forEach(b=>{if(S[b.id]&&S[b.id].r)n++;if(S[b.id]&&S[b.id].d)n++});
  $('p_stk').innerHTML=ICO.stk+T.stk+' '+n+'/'+BOOKS.length*2;$('p_alb').innerHTML=ICO.alb+T.alb;
- const bed=ls.g('ml_bed',0)===1;$('p_bed').innerHTML=ICO.bed+(bed?T.bedon:T.bed);$('p_bed').classList.toggle('on',bed);
+ const bed=ls.g('ml_bed',0)===1;$('p_bed').setAttribute('aria-label',T.bed);$('p_bed').setAttribute('aria-pressed',bed);$('p_bed').classList.toggle('on',bed);
+ const has=['k','w','o'].filter(c=>BOOKS.some(b=>b.c===c));if(!has.includes(TAB))TAB='all';
+ tabs.innerHTML=['all',...has].map(c=>'<button class="tab'+(c===TAB?' on':'')+'" data-c="'+c+'" aria-pressed="'+(c===TAB)+'">'+T.tab[c]+'</button>').join('');
+ document.querySelectorAll('#list .bn').forEach((d,i)=>{d.style.display=TAB==='all'||(BOOKS[i]&&BOOKS[i].c===TAB)?'':'none'});
  const c=ls.g('ml_last',null);if(c&&BOOKS.find(b=>b.id===c.id)&&ok(c.id)){cont.innerHTML='<img src="covers/'+c.id+'_b.jpg" alt=""><span class="ct"><small>'+T.cont+'</small><b>'+nm(c.id)+' · '+(document.documentElement.lang==='en'?T.pg+' '+(c.pg+1):(c.pg+1)+T.pg)+'</b></span><span class="go"><svg viewBox="0 0 24 24"><path d="M8 5l11 7-11 7z"/></svg></span>';cont.classList.add('on')}else cont.classList.remove('on');
+ document.querySelectorAll('#list .bd').forEach(e=>e.remove());
  document.querySelectorAll('#list .bn').forEach((d,i)=>{const b=BOOKS[i];if(!b||d.classList.contains('lock'))return;const s=S[b.id]||{};if(!s.r&&!s.d)return;
   const e=document.createElement('span');e.className='bd';e.innerHTML=(s.r?'<i>⭐</i>':'')+(s.d?'<i>🎨</i>':'');d.appendChild(e)});
  $('sm_t').textContent=T.sh;$('sm_x').textContent=T.x;$('am_t').textContent=T.ah;$('am_x').textContent=T.x;$('v_x').textContent=T.x}
@@ -258,6 +270,7 @@ const _render=render;window.render=render=function(){_render();draw()};
 const _lang=lang;window.lang=lang=function(){_lang();draw()};
 cont.onclick=()=>{const c=ls.g('ml_last',null);if(!c)return;location.href=c.id+'/'+(c.lang==='en'?'en.html':'index.html')+'?m='+(c.m==='deco'?'deco':'read')+'&pg='+c.pg};
 $('p_bed').onclick=()=>{ls.s('ml_bed',ls.g('ml_bed',0)===1?0:1);draw()};
+tabs.onclick=e=>{const t=e.target.closest('.tab');if(!t)return;TAB=t.dataset.c;try{sessionStorage.setItem('ml_tab',TAB)}catch(e){}draw()};
 $('p_stk').onclick=()=>{const T=L(),S=ls.g('ml_stickers',{});$('sgrid').innerHTML=BOOKS.map(b=>['r','d'].map(k=>{const has=S[b.id]&&S[b.id][k];
   return '<div class="sg'+(has?'':' no')+'"><div class="c"><img src="covers/'+b.id+'_b.jpg" alt=""><i>'+(k==='r'?'⭐':'🎨')+'</i></div>'+nm(b.id)+'<br>'+(k==='r'?T.r:T.d)+'</div>'}).join('')).join('');$('stkm').classList.add('on')};
 $('sm_x').onclick=()=>$('stkm').classList.remove('on');
