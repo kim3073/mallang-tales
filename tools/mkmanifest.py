@@ -3,7 +3,7 @@ At startup the app copies changed files into its document folder, so EAS Update 
 import os,hashlib,json
 ROOT=os.path.dirname(os.path.dirname(os.path.abspath(__file__)));W=os.path.join(ROOT,'www')
 # 업데이트 한 번에 파일 1000개까지만 되므로, 8편부터는 파츠·한국어 음성·영어 음성을 책마다 묶음 파일 하나씩으로 보냄
-PACKED=['jdeco','hdeco','kdeco','xdeco','mdeco','stardeco','shoedeco','thumbdeco','duckdeco','bremdeco','heungdeco','rabdeco','reddeco'];PD=os.path.join(ROOT,'packs');os.makedirs(PD,exist_ok=True)
+PACKED=['jdeco','hdeco','kdeco','xdeco','mdeco','stardeco','shoedeco','thumbdeco','duckdeco','bremdeco','heungdeco','rabdeco','reddeco','cindeco'];PD=os.path.join(ROOT,'packs');os.makedirs(PD,exist_ok=True)
 for f in os.listdir(PD): os.remove(os.path.join(PD,f))
 packs=[];inpack=set()
 for b in PACKED:
