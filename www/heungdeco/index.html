@@ -645,7 +645,7 @@ if(typeof fit==='function')fit()})();
 const RN=window.ReactNativeWebView,post=m=>{try{RN&&RN.postMessage(JSON.stringify(m))}catch(e){}};
 const key=n=>id+'_p'+String(n+1).padStart(2,'0'),T=t=>{try{window.toast(t)}catch(e){}};
 function apply(map){const f=window._f;if(!f||!map)return;let hit=false;
- for(let n=0;n<PAGES.length;n++){const v=map[key(n)];if(Array.isArray(v)&&v.length){f.DEF[n]=v;if(n===pg)hit=true}}
+ for(let n=0;n<PAGES.length;n++){let v=map[key(n)];if(Array.isArray(v)&&v.length){const hm=PAGES[n].p.split(' ').find(q=>PT[q]&&PT[q][5]);if(hm&&!v.some(q=>PT[q[0]]&&PT[q[0]][5])){const sk=q=>q[0]==='cloud'||(PT[q[0]]&&PT[q[0]][2]);v=[...v.filter(sk),[hm,PT[hm][5][0],PT[hm][5][1],1,0],...v.filter(q=>!sk(q))]}f.DEF[n]=v;if(n===pg)hit=true}}
  if(hit&&f.F.mode==='read'){try{show(pg)}catch(e){}}}
 if(RN){try{apply(JSON.parse(localStorage.getItem(CK)||'null'))}catch(e){}}
 else{try{localStorage.removeItem(CK)}catch(e){}
