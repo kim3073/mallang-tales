@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
-import { ActivityIndicator, AppState, BackHandler, Image, Linking, StatusBar as RNStatusBar, StyleSheet, Text, View } from 'react-native';
+import { ActivityIndicator, Alert, AppState, BackHandler, Image, Linking, StatusBar as RNStatusBar, StyleSheet, Text, View } from 'react-native';
 import { StatusBar, setStatusBarHidden } from 'expo-status-bar';
 import * as NavigationBar from 'expo-navigation-bar';
 import * as WebBrowser from 'expo-web-browser';
@@ -31,6 +31,7 @@ const CONTACT = 'kimsehyun3073@gmail.com';
 export default function App() {
   const web = useRef<RNWebView>(null);
   const canBack = useRef(false);
+  const onShelf = useRef(false);
   const pendingBook = useRef<string | null>(null);
   const [uri, setUri] = useState<string | null>(null);
   const [progress, setProgress] = useState(0);
@@ -169,6 +170,11 @@ export default function App() {
     else if (m.t === 'savedef') await saveDefault(m);
     else if (m.t === 'theme') setDark(!!m.dark);
     else if (m.t === 'open' && OPEN_OK.includes(m.url)) WebBrowser.openBrowserAsync(m.url).catch(() => {});
+    else if (m.t === 'exit')
+      Alert.alert(m.en ? 'Exit Mallang Tales?' : '말랑동화를 종료할까요?', undefined, [
+        { text: m.en ? 'Cancel' : '취소', style: 'cancel' },
+        { text: m.en ? 'Exit' : '종료', onPress: () => BackHandler.exitApp() },
+      ], { cancelable: true });
     else if (m.t === 'mail') Linking.openURL('mailto:' + CONTACT).catch(() => {});
     else if (m.t === 'manageSub') Linking.openURL(`https://play.google.com/store/account/subscriptions?sku=${PRODUCTS.sub}&package=com.mallangtales.app`).catch(() => {});
     else if (m.t === 'logout') {
@@ -192,9 +198,15 @@ export default function App() {
     return () => sub.data.subscription.unsubscribe();
   }, []);
 
-  // Android back: go back a page inside the app, otherwise leave
+  // Android back: go back a page inside the app; on the shelf ask before leaving
   useEffect(() => {
     const h = BackHandler.addEventListener('hardwareBackPress', () => {
+      if (onShelf.current) {
+        web.current?.injectJavaScript(
+          `window.ReactNativeWebView.postMessage(JSON.stringify({t:'exit',en:document.documentElement.lang==='en'}));true;`,
+        );
+        return true;
+      }
       if (canBack.current) {
         web.current?.goBack();
         return true;
@@ -244,7 +256,10 @@ export default function App() {
         textZoom={100}
         style={[styles.root, { backgroundColor: dark ? DARK : PAPER }]}
         onMessage={onMessage}
-        onNavigationStateChange={(n: { canGoBack: boolean }) => (canBack.current = n.canGoBack)}
+        onNavigationStateChange={(n: { canGoBack: boolean; url: string }) => {
+          canBack.current = n.canGoBack;
+          onShelf.current = (n.url || '').split(/[?#]/)[0].endsWith(uri.split('/').slice(-2).join('/'));
+        }}
         onLoadEnd={() => push(stateRef.current)}
         onShouldStartLoadWithRequest={(r: { url: string }) => r.url.startsWith('file://') || r.url === 'about:blank'}
       />
